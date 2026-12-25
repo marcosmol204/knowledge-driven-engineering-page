@@ -6,7 +6,8 @@
     "up": "docker compose up -d --wait",
     "down": "docker compose down --volumes",
     "0": "node 00-crash.js",
-    "1": "node 01-connection.js"
+    "1": "node 01-connection.js",
+    "2": "node 02-session.js"
   },
   "dependencies": {
     "mongoose": "^9.13.6"
