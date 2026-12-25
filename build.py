@@ -267,29 +267,58 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
     </article>
   </div>''',"../","Courses")
 
-for n,l in enumerate(READY):
-    id,name,q,v,t,lab=l; at=n; n=LESSONS.index(l)
+for l in READY:
+    id,name,q,v,t,lab=l; n=LESSONS.index(l)
     links=f'<a class="button" href="https://youtu.be/{v}">Watch the video ({t})</a> ' if v else ""
-    if lab: links+=f'<a href="{LABS}{lab}">Run the lab</a>'
-    around=[f'<a rel="{rel}" href="{READY[k][0]}.html"><span>{label}</span>{READY[k][1]}</a>' for rel,label,k in [("prev","Previous",at-1),("next","Next",at+1)] if 0<=k<len(READY)]
+    if lab: links+=f'<a{"" if v else ' class="button"'} href="{LABS}{lab}">Run the lab</a>'
+    text=open(f"src/wiredtiger/{id}.html").read().strip()
+    minutes=max(1,round(len(re.sub("<[^>]+>"," ",text).split())/200))
+    heads=[]
+    def head(h):
+        heads.append(h[1]); return f'<h2 id="part-{len(heads)}">{h[1]}</h2>'
+    text=re.sub(r"<h2>(.*?)</h2>",head,text)
+    around=[]
+    if n and ready(LESSONS[n-1][0]): around.append(f'<a rel="prev" href="{LESSONS[n-1][0]}.html"><span>Previous lesson</span><b>{LESSONS[n-1][1]}</b></a>')
+    if n+1<len(LESSONS):
+        to=LESSONS[n+1]; inside=f"<b>{to[1]}</b>{to[2]}"
+        around.append(f'<a rel="next" href="{to[0]}.html"><span>Next lesson</span>{inside}</a>' if ready(to[0]) else f'<p><span>Next lesson, coming soon</span>{inside}</p>')
     page(f"wiredtiger/{id}.html",f"{name}: {q}" if n else f"{name}: The Engine Behind MongoDB",f"{q} {'Lesson '+str(n)+' of 12' if n else 'The first lesson'} in The Engine Behind MongoDB, a free course on WiredTiger.",f'''
   <article class="lesson">
     <header class="wrap">
       <p><a href="./">The Engine Behind MongoDB</a>{f", lesson {n} of 12" if n else ""}</p>
       <h1>{name}</h1>
       <p class="lead">{q}</p>
-{f'      <div class="links">{links}</div>' if links else ""}
+      <div class="links">{links} <span>{minutes} minute read</span></div>
     </header>
-    <div class="wrap prose">
-{open(f"src/wiredtiger/{id}.html").read().strip()}
-      <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+{j(f'          <li><a href="#part-{k}">{h}</a></li>' for k,h in enumerate(heads,1))}
+        </ol>
+      </nav>
+      <div class="prose">
+{text}
+        <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+      </div>
     </div>
   </article>
-  <h2 class="wrap here">{"Where you are" if n else "The map of the engine"}</h2>
-  {engine(id)}
-  <nav class="wrap around" aria-label="Lessons">
-    {" ".join(around)}
-  </nav>''',"../")
+  <section class="wrap where" aria-labelledby="where">
+    <h2 id="where">{"Where you are" if n else "The map of the engine"}</h2>
+    {engine(id,css="map")}
+    <nav class="around" aria-label="Lessons">
+      {" ".join(around)}
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {{
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }}
+    addEventListener("scroll", mark, {{ passive: true }})
+    mark()
+  </script>''',"../")
 
 # Self-check: every local link and anchor exists, and no id is used twice.
 pages=["index.html","courses/index.html","wiredtiger/index.html"]+[f"wiredtiger/{l[0]}.html" for l in READY]

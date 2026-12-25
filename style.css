@@ -41,7 +41,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em }
   .top nav a:nth-child(2) { margin-right: auto }
 }
 section { padding-block: clamp(2.75rem, 6vw, 4.25rem) }
-.head { padding-block: clamp(2rem, 6vw, 4rem) clamp(2rem, 5vw, 3.5rem) }
+.head { padding-block: clamp(2rem, 5vw, 3.5rem) clamp(1.75rem, 4vw, 2.5rem) }
 .head .links { margin-top: 1.5rem; align-items: center }
 footer { padding-block: 2rem 3rem; background: var(--navy); color: var(--dim); font-size: .95rem }
 footer a { color: var(--light) }
@@ -102,7 +102,6 @@ footer p { margin-top: .75rem }
 
 /* A course in the course list */
 .course { display: grid; gap: 1.5rem 4rem; padding-block: 2.5rem; border-top: 1px solid var(--line) }
-.course:first-of-type { margin-top: 2rem }
 .course h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem) }
 .course h2 a { color: inherit; text-decoration-thickness: 2px }
 .course .button { margin-top: 1.5rem }
@@ -121,7 +120,7 @@ footer p { margin-top: .75rem }
 }
 
 /* The engine map */
-.map { padding-bottom: clamp(2rem, 5vw, 3rem) }
+.map + section { padding-top: clamp(2.5rem, 5vw, 3.5rem) }
 .map .part { display: block; padding: .8rem .5rem; border: 1px solid #e9b98f; border-radius: 8px; background: #fff; color: var(--ink); text-decoration: none; text-align: center }
 .map span.part { border-style: dashed; background: none; color: var(--muted) }
 .map a.part { font-weight: 700 }
@@ -160,41 +159,61 @@ footer p { margin-top: .75rem }
   .lessons .links { grid-column: 3; display: grid; grid-template-columns: 4.5rem 8.5rem 1fr; gap: 0 }
 }
 
-/* A lesson to read */
-.lesson header { padding-block: clamp(2rem, 5vw, 3.5rem) 2rem }
-.lesson header h1 { margin-top: .4rem }
-.lesson .lead { font-size: 1.35rem }
-.lesson .links { margin-top: 1.25rem; align-items: center }
-.prose { font-size: 1.125rem; line-height: 1.7 }
-.prose > * { max-width: 42rem }
-.prose > * + * { margin-top: 1.1rem }
-.prose h2 { margin-top: 2.75rem; font-size: 1.75rem }
-.prose h2 + * { margin-top: .6rem }
-.prose pre { font-size: .9rem }
+/* A lesson to read. Three gaps: inside an idea, around a picture, between ideas */
+.lesson { --in: 1.15rem; --around: 2rem; --between: 3.25rem }
+.lesson > header { padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.25rem, 5vw, 3.5rem); background: var(--navy); color: var(--dim) }
+.lesson > header a:not(.button) { color: var(--light) }
+.lesson h1 { margin-top: .6rem; color: var(--light) }
+.lesson .lead { max-width: 46rem; margin-top: .9rem; color: var(--light); font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.4; text-wrap: balance }
+.lesson > header .links { margin-top: 1.6rem; align-items: center }
+.lesson > header .button { border-color: var(--amber); background: var(--amber); color: var(--navy) }
+.lesson > header .button:hover { background: transparent; color: var(--amber) }
+.lesson > header :focus-visible { outline-color: var(--amber) }
+.columns { padding-block: clamp(2rem, 5vw, 3.5rem) 0 }
+.rail { display: none }
+.prose { min-width: 0; font-size: 1.125rem; line-height: 1.7 }
+.prose > * + * { margin-top: var(--in) }
+.prose > p, .prose > h2, .prose > ul, .prose > .steps { max-width: 40rem }
+.prose > h2 { margin-top: var(--between); font-size: clamp(1.6rem, 3vw, 1.9rem) }
+.prose > h2 + * { margin-top: .7rem }
+.prose > pre, .prose > figure, .prose > table { margin-block: var(--around) }
+.prose > p + pre { margin-top: 1.25rem }
+.prose pre { padding: 1.1rem 1.3rem; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-size: .95rem }
+@media (max-width: 639px) { .prose pre { white-space: pre-wrap; overflow-wrap: anywhere } }
 .prose :not(pre) > code { overflow-wrap: anywhere }
-.prose figure, .prose table { margin-block: 1.75rem }
-.prose figcaption { margin-top: .7rem; color: var(--muted); font-size: 1rem; line-height: 1.5 }
+.prose figcaption { max-width: 40rem; margin-top: .8rem; color: var(--muted); font-size: 1rem; line-height: 1.5 }
 .prose .steps { padding-left: 1.4rem }
 .prose ul.steps { list-style: disc } .prose ol.steps { list-style: decimal }
-.steps li + li { margin-top: .4rem }
+.steps li + li { margin-top: .5rem }
 .prose table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.45 }
-.prose th, .prose td { padding: .6rem .8rem .6rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
-.prose aside { margin-top: 3rem; padding: 1.5rem 1.6rem; border: 2px solid var(--deep); border-radius: 12px }
-.prose aside h2 { margin-top: 0; font-size: 1.5rem }
-.prose aside p + p { margin-top: .8rem }
-.prose .checked { margin-top: 2.5rem; color: var(--muted); font-size: .95rem }
+.prose th, .prose td { padding: .7rem .8rem .7rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+/* The decision is what the reader takes away, so it is the one dark block on the page */
+.prose > aside { margin-top: var(--between); padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 16px; background: var(--navy); color: var(--light) }
+.prose aside h2 { color: var(--amber); font-size: clamp(1.6rem, 3vw, 1.9rem) }
+.prose aside p { max-width: 38rem; margin-top: .9rem }
+.prose > .checked { margin-top: 1.5rem; color: var(--muted); font-size: .95rem; line-height: 1.5 }
+@media (min-width: 1000px) {
+  .columns { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: 4.5rem }
+  .rail { display: block; position: sticky; top: 2rem; align-self: start; font-size: .975rem; line-height: 1.4 }
+  .rail li { border-left: 2px solid var(--line) }
+  .rail a { display: block; padding: .5rem 0 .5rem 1.1rem; color: var(--muted); text-decoration: none }
+  .rail a:hover { color: var(--ink) }
+  .rail [aria-current] { margin-left: -2px; border-left: 4px solid var(--engine); padding-left: calc(1.1rem - 2px); color: var(--ink); font-weight: 700 }
+}
+.where .map { margin-top: 1.25rem; padding: 0 }
 .flow, .cells { display: flex; font-size: 1rem; line-height: 1.35 }
-.flow { flex-direction: column; gap: 1.5rem }
+.flow { flex-direction: column; gap: 1.6rem }
 .flow li, .cells li { flex: 1; display: grid; place-content: center; position: relative; padding: .75rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); text-align: center }
 .flow .hot, .cells .hot { border-color: var(--engine); background: var(--tint) }
 .flow li + li::before { content: "↓"; position: absolute; top: -1.5rem; left: 0; right: 0; color: var(--muted) }
 .cells { gap: 2px }
 .cells li { border-radius: 0; padding-inline: .2rem }
-.here { margin-top: 4rem; margin-bottom: 1.25rem; font-size: 1.75rem }
-.around { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 4rem }
-.around a { color: var(--ink); font-weight: 700; font-size: 1.15rem }
-.around span { display: block; color: var(--muted); font-weight: 400; font-size: .95rem }
-.around [rel=next] { margin-left: auto; text-align: right }
+.around { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: 2.5rem }
+.around a, .around p { color: var(--muted); text-decoration: none }
+.around b { display: block; color: var(--ink); font: 700 1.7rem/1.25 Oswald, Impact, sans-serif }
+.around a:hover b { text-decoration: underline 2px }
+.around span { display: block }
+.around > :not([rel=prev]) { margin-left: auto; text-align: right }
 @media (min-width: 640px) {
   .flow { flex-direction: row; gap: 1.8rem }
   .flow li + li::before { content: "→"; top: 0; bottom: 0; left: -1.8rem; right: auto; width: 1.8rem; display: grid; place-content: center }

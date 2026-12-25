@@ -17,10 +17,14 @@
 
 <h2>Count them yourself</h2>
 <p>The lab opens five instances with a hundred connections each, then searches the server's log for the words "Opening WiredTiger".</p>
-<pre>                       clients  WiredTiger opened
-One instance                 3                  1
-Five more, pools full      503                  1
-After 500 findById         514                  1</pre>
+<table>
+  <thead><tr><th scope="col">What was running</th><th scope="col">Client connections</th><th scope="col">WiredTiger opened</th></tr></thead>
+  <tbody>
+    <tr><td>One instance</td><td>3</td><td>1</td></tr>
+    <tr><td>Five more, pools full</td><td>503</td><td>1</td></tr>
+    <tr><td>After 500 <code>findById</code></td><td>514</td><td>1</td></tr>
+  </tbody>
+</table>
 <p>With pools of ten, the first number falls to about fifty. The second is still one.</p>
 
 <h2>Why everyone shares it</h2>
