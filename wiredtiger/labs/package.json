@@ -9,7 +9,8 @@
     "1": "node 01-connection.js",
     "2": "node 02-session.js",
     "3": "node 03-cursor.js",
-    "4": "node 04-btree.js"
+    "4": "node 04-btree.js",
+    "5": "node 05-update-chains.js"
   },
   "dependencies": {
     "mongoose": "^9.13.6"
