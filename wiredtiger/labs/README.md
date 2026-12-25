@@ -24,6 +24,7 @@ npm run down    # stops MongoDB and deletes the labs' data
 | `npm run 2` | Core Concept #2: Session | About 25 WiredTiger sessions, however many clients connect. Then 100 transactions stay open |
 | `npm run 3` | Core Concept #3: Cursor | 100 paused loops keep no WiredTiger cursor open. A slow loop dies with `CursorNotFound`, and one that keeps its own place finishes |
 | `npm run 4` | Core Concept #4: B-tree | One order among a million: 4 pages by its ID, more than 2,000 by a field without an index |
+| `npm run 5` | Core Concept #5: Update chains | One order read with two answers, and one counter that causes about 40,000 write conflicts |
 
 New labs arrive with their videos.
 
@@ -104,6 +105,19 @@ One new order, writes per tree: collection 1, _id_ 1, trackingCode_1 1
 
 It saves a million small orders, and restarts MongoDB before each search, so that almost nothing is in memory. Each tree is three pages deep;
 its first page is loaded when the table is opened, so the search reads two. Try next: set `WANTED` to 10. Which line changes?
+
+## 5. The update chain
+
+```
+After the update, you read: paid   the report, still running, reads: pending
+
+20,000 payments, 500 at the same time:
+1 counter     payments counted: 20,000   write conflicts: 40,861
+100 counters  payments counted: 20,000   write conflicts:  1,098
+```
+
+Your conflicts will differ, on every run. The payments counted will not: MongoDB starts a single update over until it gets through. Try next:
+set `INSTANCES` to 10 and `AT_ONCE` to 1000 in `05-update-chains.js`. Do more servers help?
 
 ## If a port is taken
 
