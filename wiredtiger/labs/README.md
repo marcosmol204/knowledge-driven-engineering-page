@@ -21,6 +21,7 @@ npm run down    # stops MongoDB and deletes the labs' data
 |---|---|---|
 | `npm run 0` | Start here | MongoDB confirms a payment and crashes. The data files say `pending`, but the restarted server says `paid` |
 | `npm run 1` | Core Concept #1: Connection | About 500 client connections, and an engine that was opened once |
+| `npm run 2` | Core Concept #2: Session | About 25 WiredTiger sessions, however many clients connect. Then 100 transactions stay open |
 
 New labs arrive with their videos.
 
@@ -53,8 +54,25 @@ DBPathInUse: Unable to lock the lock file: /data/db/mongod.lock ...
 Your client connections can differ by a few connections. Try next: set `POOL` to 10 in `01-connection.js`. Which number changes, and which
 one does not?
 
+## 2. The session
+
+```
+One instance                       client connections:   8   WiredTiger sessions:  26
+Five more, 500 connections, idle   client connections: 503   WiredTiger sessions:  26
+100 startSession()                 client connections: 508   WiredTiger sessions:  26
+100 findById, one by one           client connections: 514   WiredTiger sessions:  26
+100 transactions, left open        client connections: 519   WiredTiger sessions: 124
+All committed                      client connections: 519   WiredTiger sessions: 124
+
+Another change to the same order: gave up after a second, MaxTimeMSExpired
+After the commit: went through
+```
+
+Your counts can differ by a few. They stay at 124 after the commits because MongoDB keeps the sessions it has opened, to use them again. Try
+next: set `TRANSACTIONS` to 10 in `02-session.js`. How many sessions do you expect?
+
 ## If a port is taken
 
-Change 27017 in `docker-compose.yml` and `order.js`, or 27018 in `docker-compose.yml` and `00-crash.js`.
+Change 27017 in `docker-compose.yml` and `order.js`, or 27018 in `docker-compose.yml`, `00-crash.js` and `02-session.js`.
 
 MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.
