@@ -3,99 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Knowledge Driven Engineering: courses</title>
-<meta name="description" content="Free courses on what happens underneath your code. Start with WiredTiger, the storage engine behind MongoDB, with a lab you can run for each video.">
-<meta property="og:title" content="Knowledge Driven Engineering">
-<meta property="og:description" content="Free courses on what happens underneath your code, with labs you can run.">
+<title>Knowledge Driven Engineering: free courses on engineering internals</title>
+<meta name="description" content="Free courses on what happens underneath your code. Start with WiredTiger, the storage engine behind MongoDB: short videos, and labs you can run.">
+<meta property="og:title" content="Knowledge Driven Engineering: free courses on engineering internals">
+<meta property="og:description" content="Free courses on what happens underneath your code. Start with WiredTiger, the storage engine behind MongoDB: short videos, and labs you can run.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Crect x='7' y='7' width='18' height='11' rx='2' fill='%23ec6c03'/%3E%3Crect x='7' y='21' width='18' height='4' rx='2' fill='%23fff'/%3E%3C/svg%3E">
-<style>
-@font-face { font-family: Oswald; font-weight: 700; src: url(fonts/oswald-latin-700-normal.woff2) format("woff2"); font-display: swap }
-@font-face { font-family: Roboto; font-weight: 400; src: url(fonts/roboto-latin-400-normal.woff2) format("woff2"); font-display: swap }
-@font-face { font-family: Roboto; font-weight: 700; src: url(fonts/roboto-latin-700-normal.woff2) format("woff2"); font-display: swap }
-:root { color-scheme: light; --ink: #37352f; --muted: #6b6a66; --line: #dad8d3; --soft: #f7f7f5; --engine: #ec6c03; --tint: #fef1e6; --link: #1a6fc4 }
-* { box-sizing: border-box; margin: 0 }
-body { font: 400 1.0625rem/1.6 Roboto, system-ui, sans-serif; color: var(--ink); background: #fff }
-.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto }
-a { color: var(--link); text-underline-offset: .2em }
-a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 4px }
-h1, h2 { font-family: Oswald, Impact, sans-serif; line-height: 1.12; text-wrap: balance }
-.top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1.5rem }
-.top b { white-space: nowrap }
-.top nav { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem }
-.hero { padding-block: clamp(2.5rem, 7vw, 5rem) clamp(2.5rem, 6vw, 4rem) }
-.hero h1 { font-size: clamp(2.6rem, 8vw, 5.5rem) }
-.hero h1 span { color: var(--engine) }
-.hero p { max-width: 36rem; margin-top: 1.25rem; font-size: 1.2rem; color: var(--muted) }
-section { padding-block: 2.5rem; border-top: 1px solid var(--line) }
-h2 { font-size: clamp(1.75rem, 4vw, 2.6rem) }
-.about { max-width: 42rem; margin-top: .75rem; color: var(--muted) }
-.map { list-style: none; padding: 0; margin-top: 2rem; display: grid; gap: .6rem }
-.map > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--muted) }
-.map .n { font-variant-numeric: tabular-nums; min-width: 1.4em }
-.map .ready { color: var(--ink); border: 2px solid var(--engine); background: var(--tint) }
-.map .ready b { font-size: 1.15rem }
-.map .do { margin-left: auto }
-.map > .panel, .map > .disk { display: none }
-@media (min-width: 860px) {
-  .map { grid-template-columns: repeat(8, 1fr); gap: .8rem; padding: 1.1rem }
-  .map > li { justify-content: center; z-index: 1; margin: 0 }
-  .map .start { grid-area: 1 / 1 / 2 / 9; margin: 0 -1.1rem 1.4rem; justify-content: flex-start; background: #fff; border: 2px solid var(--ink) }
-  .map .panel { display: block; grid-area: 2 / 1 / 6 / 9; margin: -1.1rem; border: 2px solid var(--engine); background: var(--tint); border-radius: 14px; z-index: 0 }
-  .map .connection { grid-area: 2 / 1 / 3 / 9; justify-content: flex-start; background: none; border: 0; padding: .1rem .2rem .3rem }
-  .session { grid-area: 3 / 1 / 4 / 3 } .cursor { grid-area: 3 / 3 / 4 / 5 } .btree { grid-area: 3 / 5 / 4 / 7 } .chains { grid-area: 3 / 7 / 4 / 9 }
-  .transactions { grid-area: 4 / 1 / 5 / 3 } .cache { grid-area: 4 / 3 / 5 / 9 } .reconciliation { grid-area: 5 / 3 / 6 / 6 } .checkpoints { grid-area: 5 / 6 / 6 / 9 }
-  .map .disk { display: flex; grid-area: 6 / 1 / 7 / 9; justify-content: flex-start; margin: 1.9rem -1.1rem -1.1rem; padding: 1.9rem 1.3rem; background: var(--soft); border-radius: 14px; font-weight: 700; z-index: 0 }
-  .blocks { grid-area: 6 / 3 / 7 / 5 } .history { grid-area: 6 / 5 / 7 / 7 } .journal { grid-area: 6 / 7 / 7 / 9 }
-  .map > .blocks, .map > .history, .map > .journal { align-self: center; margin-top: 3rem; }
-}
-.soon { display: inline-block; margin-left: .6rem; padding: .15rem .7rem; border: 1px solid var(--line); border-radius: 99px; font: 400 .95rem/1.5 Roboto, sans-serif; color: var(--muted); vertical-align: middle; white-space: nowrap }
-footer { padding-block: 2rem 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="wrap top">
-  <b>Knowledge Driven Engineering</b>
-  <nav aria-label="Main">
-    <a href="#wiredtiger">WiredTiger</a>
-    <a href="#mongodb">MongoDB</a>
+  <a href="./">Knowledge Driven Engineering</a>
+  <nav class="links" aria-label="Main">
+    <a href="courses/">Courses</a>
+    <a href="#labs">Labs</a>
     <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
-    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+    <a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a>
   </nav>
 </header>
 <main>
-  <div class="wrap hero">
-    <h1>Code is cheap.<br><span>Decisions aren't.</span></h1>
-    <p>Free courses on what happens underneath your code, for backend and fullstack engineers. Short videos, and labs you can run on your own machine.</p>
+<div class="hero">
+    <div>
+      <h1>Code is cheap.<br>Decisions aren't.</h1>
+      <p class="lead">Free courses on what happens underneath your code, for backend and fullstack engineers. Watch a video, then run the lab on your own machine.</p>
+      <a class="button" href="courses/">See the courses</a>
+    </div>
+    <div class="quiz">
+      <h2 class="big">MongoDB confirmed a payment, then crashed. Is the order lost?</h2>
+      <p>The data files on disk still say <b>pending</b>.</p>
+      <div class="picks" hidden>
+        <button class="button" type="button" aria-pressed="false" data-say="It survived.">It's lost</button>
+        <button class="button" type="button" aria-pressed="false" data-say="Right, it survived.">It survived</button>
+      </div>
+      <div role="status">
+        <div class="answer">
+          <p><b class="say">It survived.</b> The payment was in the journal, and MongoDB replayed it on restart. From the crash lab:</p>
+          <pre tabindex="0" aria-label="Output of the crash lab">order.save() returned: paid
+mongod crashed
+a copy opened without its journal says: pending
+mongod restarted, findById says: paid</pre>
+          <p><a href="wiredtiger/#labs">Run the crash yourself</a></p>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <section class="wrap" id="wiredtiger" aria-labelledby="wt">
-    <h2 id="wt">The Engine Behind MongoDB</h2>
-    <p class="about">WiredTiger is the storage engine inside MongoDB. Twelve core concepts, one order from an online shop, and one map of the engine that fills in video by video. The videos are on their way to YouTube, and the first two labs already run.</p>
-    <ol class="map">
-      <li class="start ready"><b>Start here</b> <span>MongoDB crashed right after a save. Is the order lost?</span> <a class="do" href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#0-the-crash">Run the crash lab</a></li>
-      <li class="panel" aria-hidden="true"></li>
-      <li class="connection ready"><span class="n">1</span><b>Connection</b> <span>500 connections. How many reach the engine?</span> <a class="do" href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#1-the-connection">Run the connection lab</a></li>
-      <li class="session"><span class="n">2</span>Session</li>
-      <li class="cursor"><span class="n">3</span>Cursor</li>
-      <li class="btree"><span class="n">4</span>B-tree</li>
-      <li class="chains"><span class="n">5</span>Update chains</li>
-      <li class="transactions"><span class="n">6</span>Transactions</li>
-      <li class="cache"><span class="n">7</span>Cache</li>
-      <li class="disk" aria-hidden="true">On disk</li>
-      <li class="blocks"><span class="n">8</span>Blocks</li>
-      <li class="reconciliation"><span class="n">9</span>Reconciliation</li>
-      <li class="history"><span class="n">10</span>History store</li>
-      <li class="checkpoints"><span class="n">11</span>Checkpoints</li>
-      <li class="journal"><span class="n">12</span>Journal</li>
-    </ol>
+  <section class="wrap" aria-labelledby="courses">
+    <h2 id="courses">Courses</h2>
+    <article class="course" id="wiredtiger">
+      <div>
+        <h2><a href="wiredtiger/">The Engine Behind MongoDB</a></h2>
+        <p class="state">First 2 labs ready, videos arriving one by one</p>
+      </div>
+      <div>
+        <p>WiredTiger is the storage engine inside MongoDB. Learn its parts one at a time, from the connection to the journal, and see why your database behaves the way it does.</p>
+        <a class="button" href="wiredtiger/">Open the course</a>
+      </div>
+    </article>
+    <article class="course" id="mongodb">
+      <div>
+        <h2>MongoDB Internals</h2>
+        <p class="state">Coming next</p>
+      </div>
+      <p>One level up, from the engine to the database around it.</p>
+    </article>
   </section>
 
-  <section class="wrap" id="mongodb" aria-labelledby="mdb">
-    <h2 id="mdb">MongoDB Internals <span class="soon">Coming soon</span></h2>
-    <p class="about">The next course goes one level up, from the engine to the database around it.</p>
+  <section class="wrap soft" aria-labelledby="labs">
+    <h2 id="labs">Labs</h2>
+    <p class="note">Don't take a video's word for it. Each lab is a short script that runs against a real MongoDB in Docker.</p>
+    <div class="pair">
+      <div>
+        <h3>The crash</h3>
+        <p>Save a payment, kill the server, and look for the order.</p>
+        <pre tabindex="0" aria-label="Command">npm run 0</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#0-the-crash">Crash lab on GitHub</a></p>
+      </div>
+      <div>
+        <h3>The connection</h3>
+        <p>Open about 500 client connections and count how many reach the engine.</p>
+        <pre tabindex="0" aria-label="Command">npm run 1</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#1-the-connection">Connection lab on GitHub</a></p>
+      </div>
+    </div>
+    <p class="note"><a href="wiredtiger/#labs">Set up the labs</a> once, with Docker and Node.js.</p>
   </section>
+
+  <section class="wrap" aria-labelledby="follow">
+    <h2 id="follow">Follow along</h2>
+    <div class="pair">
+      <div>
+        <h3><a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a></h3>
+        <p>The full lessons, in course order, and one-minute quizzes.</p>
+      </div>
+      <div>
+        <h3><a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a></h3>
+        <p>One question, one minute. Guess before the countdown ends.</p>
+      </div>
+    </div>
+  </section>
+  <script>
+    // Without JavaScript the answer simply stays visible.
+    const answer = document.querySelector(".answer"), picks = document.querySelector(".picks")
+    answer.hidden = true
+    picks.hidden = false
+    picks.addEventListener("click", ({ target }) => {
+      if (!target.dataset.say) return
+      for (const b of picks.children) b.setAttribute("aria-pressed", b === target)
+      document.querySelector(".say").textContent = target.dataset.say
+      answer.hidden = false
+    })
+  </script>
 </main>
-<footer class="wrap">MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</footer>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
 </body>
 </html>
