@@ -23,6 +23,7 @@ npm run down    # stops MongoDB and deletes the labs' data
 | `npm run 1` | Core Concept #1: Connection | About 500 client connections, and an engine that was opened once |
 | `npm run 2` | Core Concept #2: Session | About 25 WiredTiger sessions, however many clients connect. Then 100 transactions stay open |
 | `npm run 3` | Core Concept #3: Cursor | 100 paused loops keep no WiredTiger cursor open. A slow loop dies with `CursorNotFound`, and one that keeps its own place finishes |
+| `npm run 4` | Core Concept #4: B-tree | One order among a million: 4 pages by its ID, more than 2,000 by a field without an index |
 
 New labs arrive with their videos.
 
@@ -90,6 +91,19 @@ The server restarts in the middle:
 It takes about a minute and a half, because it waits for a real timeout. MongoDB forgets a quiet loop after 30 minutes by default; the server
 of this lab, which starts and stops with it on port 27019, forgets it after 1. The orders are about 1 KB. Try next: add `.batchSize(1000)` to the first loop's `find`.
 How many orders does it read before it dies?
+
+## 4. The B-tree
+
+```
+findById(id)                   orders read:       1   pages read from disk:     4    collection 2, _id_ 2
+findOne({ trackingCode })      orders read: 500,000   pages read from disk:  2252    collection 2252
+the same, with an index        orders read:       1   pages read from disk:     4    collection 2, trackingCode_1 2
+
+One new order, writes per tree: collection 1, _id_ 1, trackingCode_1 1
+```
+
+It saves a million small orders, and restarts MongoDB before each search, so that almost nothing is in memory. Each tree is three pages deep;
+its first page is loaded when the table is opened, so the search reads two. Try next: set `WANTED` to 10. Which line changes?
 
 ## If a port is taken
 
