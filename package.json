@@ -1,0 +1,14 @@
+{
+  "name": "wiredtiger-labs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "up": "docker compose up -d --wait",
+    "down": "docker compose down --volumes",
+    "0": "node 00-crash.js",
+    "1": "node 01-connection.js"
+  },
+  "dependencies": {
+    "mongoose": "^9.13.6"
+  }
+}
