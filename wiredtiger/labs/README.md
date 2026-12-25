@@ -22,6 +22,7 @@ npm run down    # stops MongoDB and deletes the labs' data
 | `npm run 0` | Start here | MongoDB confirms a payment and crashes. The data files say `pending`, but the restarted server says `paid` |
 | `npm run 1` | Core Concept #1: Connection | About 500 client connections, and an engine that was opened once |
 | `npm run 2` | Core Concept #2: Session | About 25 WiredTiger sessions, however many clients connect. Then 100 transactions stay open |
+| `npm run 3` | Core Concept #3: Cursor | 100 paused loops keep no WiredTiger cursor open. A slow loop dies with `CursorNotFound`, and one that keeps its own place finishes |
 
 New labs arrive with their videos.
 
@@ -70,6 +71,25 @@ After the commit: went through
 
 Your counts can differ by a few. They stay at 124 after the commits because MongoDB keeps the sessions it has opened, to use them again. Try
 next: set `TRANSACTIONS` to 10 in `02-session.js`. How many sessions do you expect?
+
+## 3. The cursor
+
+```
+Before                     MongoDB cursors:   0   WiredTiger cursors:   8
+100 loops, paused          MongoDB cursors: 100   WiredTiger cursors:   8
+
+Slow work, 80 seconds without asking for more orders:
+  for await (find)   stopped after 16933 orders, CursorNotFound
+  after the last _id finished, 40000 orders
+
+The server restarts in the middle:
+  for await (find)   stopped after 16933 orders, MongoNetworkError
+  after the last _id finished, 40000 orders
+```
+
+It takes about a minute and a half, because it waits for a real timeout. MongoDB forgets a quiet loop after 30 minutes by default; the server
+of this lab, which starts and stops with it on port 27019, forgets it after 1. The orders are about 1 KB. Try next: add `.batchSize(1000)` to the first loop's `find`.
+How many orders does it read before it dies?
 
 ## If a port is taken
 
