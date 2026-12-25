@@ -10,7 +10,10 @@
     "2": "node 02-session.js",
     "3": "node 03-cursor.js",
     "4": "node 04-btree.js",
-    "5": "node 05-update-chains.js"
+    "5": "node 05-update-chains.js",
+    "6": "node 06-transactions.js",
+    "7": "node 07-cache.js",
+    "8": "node 08-blocks.js"
   },
   "dependencies": {
     "mongoose": "^9.13.6"

@@ -25,6 +25,9 @@ npm run down    # stops MongoDB and deletes the labs' data
 | `npm run 3` | Core Concept #3: Cursor | 100 paused loops keep no WiredTiger cursor open. A slow loop dies with `CursorNotFound`, and one that keeps its own place finishes |
 | `npm run 4` | Core Concept #4: B-tree | One order among a million: 4 pages by its ID, more than 2,000 by a field without an index |
 | `npm run 5` | Core Concept #5: Update chains | One order read with two answers, and one counter that causes about 40,000 write conflicts |
+| `npm run 6` | Core Concept #6: Transactions | Two counts that add up to more than 10,000 orders, and one snapshot that adds up to exactly 10,000. Then a snapshot that runs out: `SnapshotTooOld` |
+| `npm run 7` | Core Concept #7: Cache | The same 2,000 writes a second on a slow disk and on a fast one: on the slow one, the dirty pages reach 20% of the cache and a write goes from under 1 ms to more than 100 |
+| `npm run 8` | Core Concept #8: Blocks | Half the orders deleted, and the file stays 275 MB with 137 MB free inside it. Compact takes it to 208 MB |
 
 New labs arrive with their videos.
 
@@ -118,6 +121,74 @@ After the update, you read: paid   the report, still running, reads: pending
 
 Your conflicts will differ, on every run. The payments counted will not: MongoDB starts a single update over until it gets through. Try next:
 set `INSTANCES` to 10 and `AT_ONCE` to 1000 in `05-update-chains.js`. Do more servers help?
+
+## 6. The transaction
+
+```
+10,000 orders, all pending at the start. The shop keeps paying while the report runs.
+
+Two counts, no transaction:  pending 9,970 + paid 4,106 = 14,076
+Two counts, one snapshot:    pending 9,957 + paid 43 = 10,000
+
+A snapshot cursor, history window 5 seconds:
+First batch read: 100 orders. Then ten seconds of writes.
+Next orders read: 0   error: SnapshotTooOld
+```
+
+Your numbers will differ on every run. The snapshot's total was exactly 10,000 in every run we did, because both counts see one moment. The lab changes `minSnapshotHistoryWindowInSeconds` to 5 for its second part, and puts it back at the end. Try next: set `WINDOW` to 300, MongoDB's default. We ran it: the cursor does not fail. It reads the other 9,900 orders after ten seconds of writes, with no error. The window is what makes the difference.
+
+## 7. The cache
+
+```
+Saving 300,000 orders. Then the sale: 2,000 writes a second, 40 seconds.
+
+A slow disk, 30 MB a second
+  seconds   writes a second   half of them took under   dirty, at most   pages written by requests
+      0-5             2,000                    0.6 ms              13%                           0
+     5-10               642                    0.7 ms              20%                         282
+    10-15             1,108                   15.0 ms              20%                         351
+    15-20             1,269                  123.4 ms              20%                       1,299
+    20-25             1,563                  137.6 ms              20%                       1,568
+    25-30             1,587                  134.7 ms              20%                       1,937
+    30-35             1,439                  144.2 ms              20%                       1,805
+    35-40             1,495                  142.8 ms              20%                       1,872
+
+The same server with a fast disk
+  seconds   writes a second   half of them took under   dirty, at most   pages written by requests
+      0-5             2,000                    0.6 ms              10%                           0
+     5-10             1,998                    0.6 ms              10%                           0
+    10-15             2,001                    0.6 ms              11%                           0
+    15-20             2,000                    0.6 ms              10%                           0
+    20-25             2,000                    0.6 ms              10%                           0
+    25-30             2,000                    0.6 ms              11%                           0
+    30-35             1,999                    0.6 ms              11%                           0
+    35-40             2,001                    0.6 ms              12%                           0
+```
+
+The writes and the server are the same in both halves; only the speed of the disk changes. Each write changes a page in memory. On the slow
+disk, WiredTiger can't write the changed (dirty) pages as fast as they pile up. When they reach 20% of the cache, the requests have to write
+pages too, and the median write goes from less than a millisecond to more than a hundred.
+
+This run takes about two minutes, and it needs about 2 GB of free memory for Docker. The lab starts its own MongoDB on port 27020, with a cache
+of half a gigabyte, and removes it at the end. Numbers move a lot between runs: in our three, the slow median went up to between 81 and 602 ms, and once the fast
+disk touched 20% too, for about ten seconds. The slow disk is a limit that Docker sets on `/dev/vda`, Docker Desktop's disk. On Linux, give it yours:
+`DISK_DEVICE=/dev/nvme0n1 npm run 7`. Try next: set `PER_SECOND` to 500 in `07-cache.js`. Does the slow disk keep up?
+
+## 8. The blocks
+
+```
+Saving 250,000 orders of about 1 KB each...
+
+1. saved                         documents: 250,000   file:   275.1 MB   free inside it:     0.0 MB
+2. deleted the older half        documents: 125,000   file:   275.1 MB   free inside it:   137.4 MB
+3. saved the same number again   documents: 375,000   file:   420.1 MB   free inside it:     5.8 MB
+4. deleted half of the rest      documents: 187,500   file:   420.1 MB   free inside it:   212.5 MB
+5. compact                       documents: 187,500   file:   207.7 MB   free inside it:     0.1 MB
+```
+
+The file is the collection's own (`storageSize` is its size on disk); each index has one too. Every size is read after a checkpoint, so the
+numbers are the saved ones. Sizes change a little between runs, and the shape does not. Try next: set `ORDERS` to 50_000 in `08-blocks.js`.
+Does the file still stay the same size after the first delete?
 
 ## If a port is taken
 

@@ -27,6 +27,23 @@ services:
       interval: 1s
       timeout: 10s
       retries: 60
+  # The cache lab's server, started only by that lab, with a cache of half a gigabyte. The lab sets the speed of its disk.
+  # DISK_DEVICE is Docker Desktop's disk. On Linux, use your own, such as /dev/sda or /dev/nvme0n1.
+  small:
+    image: mongo:8.0
+    profiles: ["cache"]
+    command: ["--wiredTigerCacheSizeGB", "0.5"]
+    mem_limit: 1400m
+    blkio_config:
+      device_write_bps:
+        - path: ${DISK_DEVICE:-/dev/vda}
+          rate: "${DISK:-30mb}"
+    ports: ["127.0.0.1:27020:27017"]
+    healthcheck:
+      test: mongosh --quiet --eval 'db.adminCommand("ping")'
+      interval: 1s
+      timeout: 10s
+      retries: 60
 volumes:
   data:
   replica:
