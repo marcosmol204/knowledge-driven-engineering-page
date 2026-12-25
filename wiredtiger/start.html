@@ -59,7 +59,7 @@ await order.save()</pre>
 <p>MongoDB holds one <a href="connection.html">connection</a> to the engine. Your request borrows a <a href="session.html">session</a>, and a <a href="cursor.html">cursor</a> takes it to the order.</p>
 
 <h2 id="part-3">Finding and changing the order</h2>
-<p>A B-tree finds that order among millions. The change doesn't erase the old order: "paid" goes in front of "pending", in an update chain. A transaction decides who can see it, and when.</p>
+<p>A <a href="btree.html">B-tree</a> finds that order among millions. The change doesn't erase the old order: "paid" goes in front of "pending", in an <a href="update-chains.html">update chain</a>. A transaction decides who can see it, and when.</p>
 
 <h2 id="part-4">Memory and disk</h2>
 <p>So far everything happened in memory, in the engine's cache. On disk the data lives in blocks, and reconciliation turns what is in memory into those blocks. If someone still needs an older version, it can move to the history store.</p>
@@ -90,8 +90,8 @@ mongod restarted, findById says: paid</pre>
       <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
       <a class="part session" href="session.html"><span class="n">2</span>Session</a>
       <a class="part cursor" href="cursor.html"><span class="n">3</span>Cursor</a>
-      <span class="part btree"><span class="n">4</span>B-tree</span>
-      <span class="part update-chains"><span class="n">5</span>Update chains</span>
+      <a class="part btree" href="btree.html"><span class="n">4</span>B-tree</a>
+      <a class="part update-chains" href="update-chains.html"><span class="n">5</span>Update chains</a>
       <span class="part transactions"><span class="n">6</span>Transactions</span>
       <span class="part cache"><span class="n">7</span>Cache</span>
       <span class="part reconciliation"><span class="n">9</span>Reconciliation</span>

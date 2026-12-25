@@ -65,8 +65,8 @@ LESSONS=[("start","Start here","MongoDB crashed right after a save. Is the order
 ("connection","Connection","500 client connections. How many reach the engine?","unUFcC0EwBw","3:38","#1-the-connection"),
 ("session","Session","What does the database hold while your code waits?","FPbZECKcmPI","3:15","#2-the-session"),
 ("cursor","Cursor","Your loop died with CursorNotFound. Who lost your place?","T_1XLhxOB9U","3:23","#3-the-cursor"),
-("btree","B-tree","How does a find reach one document among millions?","","",""),
-("update-chains","Update chains","One document, two versions. Where do both live?","","",""),
+("btree","B-tree","Why is findById fast, and another find slow?","sLC2jfIKc9I","3:22","#4-the-b-tree"),
+("update-chains","Update chains","Why does one counter cause 40,000 write conflicts?","kTdNMhDOiCc","3:31","#5-the-update-chain"),
 ("transactions","Transactions","Why does MongoDB say “snapshot too old”?","","",""),
 ("cache","Cache","Why do inserts wait on disk when they only change memory?","","",""),
 ("blocks","Blocks","You deleted half the documents. Where did the disk space go?","","",""),
@@ -138,7 +138,7 @@ page("index.html","Knowledge Driven Engineering: free courses on engineering int
           {WT}
           <h3><a href="wiredtiger/">The Engine Behind MongoDB</a></h3>
           <p>WiredTiger is the storage engine inside MongoDB. Learn its twelve parts one at a time, and see why your database behaves the way it does.</p>
-          <p class="state"><span class="tag">The first 4 lessons are out, each with a video and a lab</span></p>
+          <p class="state"><span class="tag">The first 6 lessons are out, each with a video and a lab</span></p>
           <a class="button" href="wiredtiger/">Open the course</a>
         </div>
       </article>
@@ -229,7 +229,7 @@ page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a
 
   <section class="wrap" aria-labelledby="lessons">
     <h2 id="lessons">Lessons</h2>
-    <p class="note">Take them in order: each one builds on the ones before it. The first four are ready to read and to watch, each with its lab. The others arrive one by one.</p>
+    <p class="note">Take them in order: each one builds on the ones before it. The first six are ready to read and to watch, each with its lab. The others arrive one by one.</p>
     <ol class="lessons">
 {j(row(n,l) for n,l in enumerate(LESSONS))}
     </ol>
@@ -281,6 +281,23 @@ for await (find)   stopped after 16933 orders, CursorNotFound
 after the last _id finished, 40000 orders</pre>
         <p class="links"><a href="{LABS}#3-the-cursor">Cursor lab on GitHub</a></p>
       </div>
+      <div class="full">
+        <h3>4. The B-tree</h3>
+        <p>A search by ID reads one order. A search by a field without an index reads half a million, until it gets a tree of its own.</p>
+        <pre tabindex="0" aria-label="Output of the B-tree lab">findById(id)              orders read:       1   pages from disk:    4
+findOne({{ trackingCode }}) orders read: 500,000   pages from disk: 2252
+the same, with an index   orders read:       1   pages from disk:    4</pre>
+        <p class="links"><a href="{LABS}#4-the-b-tree">B-tree lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>5. The update chain</h3>
+        <p>The same order gives two answers, and both are right. Then one counter meets 20,000 payments, and so do a hundred.</p>
+        <pre tabindex="0" aria-label="Output of the Update chain lab">After the update, you read: paid   the report, still running, reads: pending
+
+1 counter     payments counted: 20,000   write conflicts: 40,861
+100 counters  payments counted: 20,000   write conflicts:  1,098</pre>
+        <p class="links"><a href="{LABS}#5-the-update-chain">Update chain lab on GitHub</a></p>
+      </div>
     </div>
   </section>''',"../",course="wiredtiger")
 
@@ -296,7 +313,7 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
       <div>
         {WT}
         <h2><a href="../wiredtiger/">The Engine Behind MongoDB</a></h2>
-        <p class="state"><span class="tag">The first 4 lessons are out, each with a video and a lab</span></p>
+        <p class="state"><span class="tag">The first 6 lessons are out, each with a video and a lab</span></p>
         <p class="note">WiredTiger, the storage engine inside MongoDB: how it takes a write, keeps it in memory, and gets it safely to disk.</p>
         <a class="button" href="../wiredtiger/">Open the course</a>
       </div>
@@ -304,7 +321,7 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
         <h3>Core concepts</h3>
         <ol class="names">{names}</ol>
         <h3>Labs</h3>
-        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li> <li><a href="{LABS}#3-the-cursor">The cursor</a></li></ul>
+        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li> <li><a href="{LABS}#3-the-cursor">The cursor</a></li> <li><a href="{LABS}#4-the-b-tree">The B-tree</a></li> <li><a href="{LABS}#5-the-update-chain">The update chain</a></li></ul>
       </div>
     </article>
     <article class="course mongodb">

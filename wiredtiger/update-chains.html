@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update chains: Why does one counter cause 40,000 write conflicts?</title>
+<meta name="description" content="Why does one counter cause 40,000 write conflicts? Lesson 5 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:title" content="Update chains: Why does one counter cause 40,000 write conflicts?">
+<meta property="og:description" content="Why does one counter cause 40,000 write conflicts? Lesson 5 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "66fa91776c9a4cda9019a39ac35532bd"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="wiredtiger">
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+    <a class="icon" href="https://www.instagram.com/knowledge.driven.engineering/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+  </nav>
+</header>
+<main>
+<article class="lesson">
+    <div class="cover"></div>
+    <header class="wrap">
+      <svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#fff"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>
+      <p><a href="./">The Engine Behind MongoDB</a>, lesson 5 of 12</p>
+      <h1>Update chains</h1>
+      <p class="lead">Why does one counter cause 40,000 write conflicts?</p>
+      <div class="links"><a class="button" href="https://youtu.be/kTdNMhDOiCc">Watch the video (3:31)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#5-the-update-chain">Run the lab</a> <span>3 minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+          <li><a href="#part-1">Notes on a page</a></li>
+          <li><a href="#part-2">Readers walk down</a></li>
+          <li><a href="#part-3">Writers need the top</a></li>
+          <li><a href="#part-4">Who starts over</a></li>
+          <li><a href="#part-5">More tops, not more servers</a></li>
+          <li><a href="#part-6">The decision: where your writers meet</a></li>
+        </ol>
+      </nav>
+      <div class="prose">
+<p>After every payment, your code adds one to a counter, the orders paid today:</p>
+<pre>await order.save()
+await Stats.updateOne({ _id: "today" }, { $inc: { paid: 1 } })</pre>
+<p>It's one tiny update. We sent twenty thousand payments, five hundred at a time. The counter was right, but MongoDB had to start over more than forty thousand times. Why?</p>
+
+<h2 id="part-1">Notes on a page</h2>
+<p>In the last lesson, we followed the signposts to the page that holds our order. Now change that order from pending to paid. You'd expect the engine to write paid over pending. It doesn't.</p>
+<p>Think of a printed page. You don't cross out the line. You stick a note on it, and the next change is another note, on top. In WiredTiger each note is called an <b>update</b>, and the stack is the <b>update chain</b>: the newest on top, and the value from disk at the bottom.</p>
+<p>Careful with the word. In MongoDB, an update is a command. In WiredTiger, it's one note on the stack.</p>
+
+<h2 id="part-2">Readers walk down</h2>
+<p>Why keep the old value? Because somebody may still be reading it. Say a long report, in a transaction, started while the order was pending. Then your code saved paid.</p>
+<p>Your next read starts at the top and finds paid. The report starts at the top too, but that note is too new for it, so it moves on to the note below: pending. We read the same order twice in a row on MongoDB 8.0 and got both answers. Both are right, and nobody had to wait. Once nobody needs the old notes, the engine can remove them.</p>
+
+<h2 id="part-3">Writers need the top</h2>
+<p>Writers are different. A new note can only go on top, and before a writer adds one, it must be able to see the note that is there now.</p>
+<p>Say two payments both read five. The first one adds its note: six. If the second one also wrote six, a payment would be lost. So the engine says no. That's a <b>write conflict</b>: the first one wins, and the second must start over from the new value.</p>
+
+<h2 id="part-4">Who starts over</h2>
+<p>For a single update, MongoDB does. It waits a little and tries again, until it gets through. That's why the counter was right and you never saw an error. You only paid for the extra work.</p>
+<p>Inside a transaction it's different. The error comes back to your code, and the whole transaction has to start over. The driver's <code>withTransaction</code> can do that for you, but the work is still done again.</p>
+
+<h2 id="part-5">More tops, not more servers</h2>
+<p>Every payment wants its note on top of the same stack, and only one at a time can have it. More instances of your backend only add writers: when we went from five to ten, each with its own payments, we got even more conflicts.</p>
+<p>What helps is more stacks. Keep a hundred counters, let each payment pick one at random, and add them up when you need the total:</p>
+<pre>const n = Math.floor(Math.random() * 100)
+await Stats.updateOne({ _id: "today-" + n }, { $inc: { paid: 1 } })</pre>
+<table>
+  <thead><tr><th scope="col">20,000 payments, 500 at a time</th><th scope="col">Write conflicts</th></tr></thead>
+  <tbody>
+    <tr><td>1 counter</td><td>40,861</td></tr>
+    <tr><td>100 counters</td><td>1,098</td></tr>
+  </tbody>
+</table>
+<p>The numbers change on every run. The difference doesn't.</p>
+
+<aside>
+  <h2 id="part-6">The decision: where your writers meet</h2>
+  <p>Before you add servers, ask where your writers meet. If it's one document, split it. The price is on the other side: reading the total now means reading a hundred small documents.</p>
+</aside>
+        <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where" aria-labelledby="where">
+    <h2 id="where">Where you are</h2>
+    <nav class="map" aria-label="Map of the engine">
+    <div class="memory">
+      <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
+      <a class="part session" href="session.html"><span class="n">2</span>Session</a>
+      <a class="part cursor" href="cursor.html"><span class="n">3</span>Cursor</a>
+      <a class="part btree" href="btree.html"><span class="n">4</span>B-tree</a>
+      <a class="part update-chains" href="update-chains.html" aria-current="page"><span class="n">5</span>Update chains</a>
+      <span class="part transactions"><span class="n">6</span>Transactions</span>
+      <span class="part cache"><span class="n">7</span>Cache</span>
+      <span class="part reconciliation"><span class="n">9</span>Reconciliation</span>
+      <span class="part checkpoints"><span class="n">11</span>Checkpoints</span>
+    </div>
+    <div class="disk">
+      <p>On disk</p>
+      <span class="part blocks"><span class="n">8</span>Blocks</span>
+      <span class="part history-store"><span class="n">10</span>History store</span>
+      <span class="part journal"><span class="n">12</span>Journal</span>
+    </div>
+  </nav>
+    <nav class="around" aria-label="Lessons">
+      <a rel="prev" href="btree.html"><span>Previous lesson</span><b>B-tree</b></a> <p><span>Next lesson, coming soon</span><b>Transactions</b>Why does MongoDB say “snapshot too old”?</p>
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>

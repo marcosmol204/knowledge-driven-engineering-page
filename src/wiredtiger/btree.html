@@ -1,0 +1,45 @@
+<p>The shop has a million orders, and a customer asks about one of them. Your code can look for it in two ways:</p>
+<pre>await Order.findById(id)               // reads 1 order
+await Order.findOne({ trackingCode })  // reads 500,000 orders</pre>
+<p>Same collection, same order. So what does the ID have that the tracking code doesn't?</p>
+
+<h2>Signposts</h2>
+<p>In the last lesson, a cursor jumped straight to one order. It can do that because of how a table is built.</p>
+<p>A table is made of pages, sorted by a key. But with thousands of pages, which one do you open? Above them there are more pages, and they hold only signposts: up to this key, go this way; after it, go that way. At the top is one page, the <b>root</b>. In the middle, signposts. At the bottom, the <b>leaves</b>, with your data. That's a <b>B-tree</b>.</p>
+
+<h2>Three pages deep</h2>
+<p>To find one key, you follow the signposts down:</p>
+<figure>
+  <ol class="flow"><li class="hot">Root</li><li class="hot">Signposts</li><li class="hot">Leaf</li><li>Your key</li></ol>
+  <figcaption>Three pages, in a tree with a million orders.</figcaption>
+</figure>
+<p>The path stays that short because one page can point at so many others. A signpost also knows whether the next page is in memory, or where it is on disk. So the engine only loads the pages on its way.</p>
+
+<h2>findById walks two trees</h2>
+<p>MongoDB keeps all your orders in one B-tree, and every index, like the one on the ID, is a B-tree of its own. The tree with your orders isn't sorted by your ID. MongoDB gives every order a number of its own, the <b>record ID</b>, and sorts by that. So <code>findById</code> takes two walks:</p>
+<ol class="steps">
+  <li>Down the tree of the ID index. There it finds your ID, and next to it, the record ID.</li>
+  <li>Down the tree of the orders, to that record ID. And there's your order.</li>
+</ol>
+<p>Clustered collections are the exception: they keep the documents in the tree of the <code>_id</code>, so one walk is enough.</p>
+
+<h2>No tree for the question</h2>
+<p>And the tracking code? No tree is sorted by it, so no signpost can help. MongoDB starts at the first order and reads one after another until one matches.</p>
+<p>We restarted MongoDB 8.0 before each search, so almost nothing was in memory, and looked for the order in the middle:</p>
+<table>
+  <thead><tr><th scope="col">Search</th><th scope="col">Orders read</th><th scope="col">Pages read from disk</th></tr></thead>
+  <tbody>
+    <tr><td>By ID</td><td>1</td><td>4</td></tr>
+    <tr><td>By tracking code</td><td>500,000</td><td>2,252</td></tr>
+    <tr><td>By tracking code, with an index</td><td>1</td><td>4</td></tr>
+  </tbody>
+</table>
+<p>Four pages means two in each tree, because the roots are loaded as soon as the tables are open. The index on the tracking code is one more tree, sorted by what you're looking for.</p>
+
+<h2>What an index costs</h2>
+<p>So why not put an index on everything? Because a new order has to go into every tree. We added one order to a collection with two indexes, and the engine wrote to three trees. All those trees also share the same memory.</p>
+
+<aside>
+  <h2>The decision: which query deserves a tree</h2>
+  <p>Before you add an index, ask which query needs it, and how often it runs. A search your customers do all day deserves a tree. An index that no query uses is one you still pay for, with every new order.</p>
+</aside>

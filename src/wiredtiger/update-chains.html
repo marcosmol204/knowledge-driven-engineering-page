@@ -1,0 +1,40 @@
+<p>After every payment, your code adds one to a counter, the orders paid today:</p>
+<pre>await order.save()
+await Stats.updateOne({ _id: "today" }, { $inc: { paid: 1 } })</pre>
+<p>It's one tiny update. We sent twenty thousand payments, five hundred at a time. The counter was right, but MongoDB had to start over more than forty thousand times. Why?</p>
+
+<h2>Notes on a page</h2>
+<p>In the last lesson, we followed the signposts to the page that holds our order. Now change that order from pending to paid. You'd expect the engine to write paid over pending. It doesn't.</p>
+<p>Think of a printed page. You don't cross out the line. You stick a note on it, and the next change is another note, on top. In WiredTiger each note is called an <b>update</b>, and the stack is the <b>update chain</b>: the newest on top, and the value from disk at the bottom.</p>
+<p>Careful with the word. In MongoDB, an update is a command. In WiredTiger, it's one note on the stack.</p>
+
+<h2>Readers walk down</h2>
+<p>Why keep the old value? Because somebody may still be reading it. Say a long report, in a transaction, started while the order was pending. Then your code saved paid.</p>
+<p>Your next read starts at the top and finds paid. The report starts at the top too, but that note is too new for it, so it moves on to the note below: pending. We read the same order twice in a row on MongoDB 8.0 and got both answers. Both are right, and nobody had to wait. Once nobody needs the old notes, the engine can remove them.</p>
+
+<h2>Writers need the top</h2>
+<p>Writers are different. A new note can only go on top, and before a writer adds one, it must be able to see the note that is there now.</p>
+<p>Say two payments both read five. The first one adds its note: six. If the second one also wrote six, a payment would be lost. So the engine says no. That's a <b>write conflict</b>: the first one wins, and the second must start over from the new value.</p>
+
+<h2>Who starts over</h2>
+<p>For a single update, MongoDB does. It waits a little and tries again, until it gets through. That's why the counter was right and you never saw an error. You only paid for the extra work.</p>
+<p>Inside a transaction it's different. The error comes back to your code, and the whole transaction has to start over. The driver's <code>withTransaction</code> can do that for you, but the work is still done again.</p>
+
+<h2>More tops, not more servers</h2>
+<p>Every payment wants its note on top of the same stack, and only one at a time can have it. More instances of your backend only add writers: when we went from five to ten, each with its own payments, we got even more conflicts.</p>
+<p>What helps is more stacks. Keep a hundred counters, let each payment pick one at random, and add them up when you need the total:</p>
+<pre>const n = Math.floor(Math.random() * 100)
+await Stats.updateOne({ _id: "today-" + n }, { $inc: { paid: 1 } })</pre>
+<table>
+  <thead><tr><th scope="col">20,000 payments, 500 at a time</th><th scope="col">Write conflicts</th></tr></thead>
+  <tbody>
+    <tr><td>1 counter</td><td>40,861</td></tr>
+    <tr><td>100 counters</td><td>1,098</td></tr>
+  </tbody>
+</table>
+<p>The numbers change on every run. The difference doesn't.</p>
+
+<aside>
+  <h2>The decision: where your writers meet</h2>
+  <p>Before you add servers, ask where your writers meet. If it's one document, split it. The price is on the other side: reading the total now means reading a hundred small documents.</p>
+</aside>
