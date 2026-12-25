@@ -1,140 +1,137 @@
-@font-face { font-family: Oswald; font-weight: 700; src: url(fonts/oswald-latin-700-normal.woff2) format("woff2"); font-display: swap }
-@font-face { font-family: Roboto; font-weight: 400; src: url(fonts/roboto-latin-400-normal.woff2) format("woff2"); font-display: swap }
-@font-face { font-family: Roboto; font-weight: 700; src: url(fonts/roboto-latin-700-normal.woff2) format("woff2"); font-display: swap }
-/* Orange is the engine's colour, as in the videos: use it for WiredTiger only. */
-:root { color-scheme: light; --ink: #37352f; --deep: #1f1d1a; --muted: #6b6a66; --line: #dad8d3; --soft: #f7f7f5; --engine: #ec6c03; --tint: #fef1e6; --link: #1a6fc4; --navy: #0a0f1c; --amber: #f5b841; --light: #e8ecf4; --dim: #9aa6c0; --gutter: max(1.25rem, (100vw - 1120px) / 2) }
+@font-face { font-family: Inter; font-weight: 400; src: url(fonts/inter-latin-400-normal.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Inter; font-weight: 600; src: url(fonts/inter-latin-600-normal.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Inter; font-weight: 700; src: url(fonts/inter-latin-700-normal.woff2) format("woff2"); font-display: swap }
+/* The site is neutral, like a Notion page: white, warm greys, one blue. Colour belongs to the courses. */
+:root { color-scheme: light; --ink: #37352f; --title: #191918; --muted: #6b6a66; --line: #e6e5e1; --soft: #f7f6f3; --mono: ui-monospace, Menlo, Consolas, monospace; --gutter: max(1.25rem, (100vw - 1080px) / 2);
+  --accent: #0075de; --strong: #0069c8; --tint: #e9f3fb; --edge: #b5d5ef }
+/* A course's colours: put its class on its page, or on its card. accent fills, strong is for text and buttons. */
+.wiredtiger { --accent: #ec6c03; --strong: #b04a00; --tint: #fdf0e5; --edge: #efc4a0 }
+.mongodb { --accent: #00a35c; --strong: #00684a; --tint: #e6f5ec; --edge: #a3d6b9 }
 * { box-sizing: border-box; margin: 0 }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
-body { font: 400 1.0625rem/1.6 Roboto, system-ui, sans-serif; color: var(--ink); background: #fff }
+body { font: 400 1rem/1.6 Inter, system-ui, sans-serif; color: var(--ink); background: #fff }
 [id] { scroll-margin-top: 1.5rem }
-a { color: var(--link); text-underline-offset: .2em }
-a:hover { text-decoration-thickness: 2px }
-:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 4px }
-h1, h2, .big { font-family: Oswald, Impact, sans-serif; font-weight: 700; line-height: 1.12; text-wrap: balance }
-h1 { font-size: clamp(2.6rem, 7vw, 4.75rem) }
-h2 { font-size: clamp(1.9rem, 4vw, 2.75rem) }
-h3 { font-size: 1.2rem; line-height: 1.35 }
+a { color: inherit; text-decoration-color: #b9b7b0; text-underline-offset: .22em }
+a:hover { text-decoration-color: currentColor }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px }
+h1, h2, h3, .big { color: var(--title); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance }
+h1 { font-size: clamp(2.1rem, 5vw, 3.25rem); line-height: 1.1; letter-spacing: -.035em }
+h2 { font-size: clamp(1.5rem, 3vw, 1.875rem) }
+h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; letter-spacing: -.01em }
 ul, ol { list-style: none; padding: 0 }
-pre { overflow-x: auto; padding: 1rem 1.2rem; border-radius: 8px; background: var(--deep); color: #fff; font: .875rem/1.7 ui-monospace, Menlo, Consolas, monospace }
-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em }
+pre { overflow-x: auto; padding: 1rem 1.2rem; border-radius: 8px; background: var(--soft); font: .85rem/1.7 var(--mono) }
+code { font-family: var(--mono); font-size: .9em }
+:not(pre) > code { padding: .15em .35em; border-radius: 4px; background: #efeeeb }
 .wrap { padding-inline: var(--gutter) }
-.lead { max-width: 38rem; margin-top: 1.1rem; font-size: 1.2rem; color: var(--muted) }
+.lead { max-width: 38rem; margin-top: 1.1rem; font-size: 1.125rem; color: var(--muted) }
 .note { max-width: 42rem; margin-top: .75rem; color: var(--muted) }
-.links { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.5rem }
 .links a:not(.button) { padding-block: .35rem }
-.button { display: inline-block; padding: .7rem 1.3rem; border: 2px solid var(--deep); border-radius: 8px; background: var(--deep); color: #fff; font: 700 1rem/1.4 Roboto, sans-serif; text-decoration: none; cursor: pointer }
-.button:hover { background: #fff; color: var(--deep) }
+.button { display: inline-block; padding: .5rem 1rem; border: 1px solid var(--strong); border-radius: 8px; background: var(--strong); color: #fff; font: 600 .95rem/1.5 Inter, sans-serif; text-decoration: none; cursor: pointer }
+.button:hover { filter: brightness(.9) }
 
-.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 2rem; padding-block: .75rem; background: var(--navy) }
-.top a { display: flex; align-items: center; min-height: 2.75rem; color: var(--light); text-decoration: none }
-.top nav { display: flex; align-items: center; gap: .25rem }
-.top nav a { padding-inline: .8rem; border-radius: 8px; font-weight: 700 }
-.top nav a:hover { background: #1b2336; color: #fff }
-.top nav [aria-current] { text-decoration: underline 3px var(--amber); text-underline-offset: .45em }
-.top .brand { gap: .7rem; font: 700 1.3rem/1.2 Oswald, Impact, sans-serif }
-.brand svg { width: 2rem; height: 2rem }
+.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 2rem; padding-block: .5rem; border-bottom: 1px solid var(--line) }
+.top a { display: flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration: none }
+.top nav { display: flex; align-items: center; gap: .15rem }
+.top nav a { padding-inline: .7rem; border-radius: 6px; font-size: .95rem }
+.top nav a:hover { background: #efeeeb }
+.top nav [aria-current] { color: var(--title); font-weight: 600 }
+.top .brand { gap: .6rem; font-weight: 600; color: var(--title); letter-spacing: -.01em }
+.brand svg { width: 1.6rem; height: 1.6rem }
 .top .icon { justify-content: center; width: 2.75rem; padding: 0 }
-.icon svg { width: 1.45rem; height: 1.45rem }
+.icon svg { width: 1.3rem; height: 1.3rem }
 @media (max-width: 639px) {
-  .top { padding-bottom: .25rem }
-  .top nav { margin-left: -.8rem; width: calc(100% + 1.4rem) }
+  .top nav { margin-left: -.7rem; width: calc(100% + 1.4rem) }
   .top nav a:nth-child(2) { margin-right: auto }
 }
-section { padding-block: clamp(2.75rem, 6vw, 4.25rem) }
-.head { padding-block: clamp(2rem, 5vw, 3.5rem) clamp(1.75rem, 4vw, 2.5rem) }
-.head .links { margin-top: 1.5rem; align-items: center }
-footer { padding-block: 2rem 3rem; background: var(--navy); color: var(--dim); font-size: .95rem }
-footer a { color: var(--light) }
-.top :focus-visible, footer :focus-visible, .hero :focus-visible { outline-color: var(--amber) }
+section { padding-block: clamp(2.25rem, 5vw, 3.5rem) }
+footer { margin-top: 2rem; padding-block: 1.75rem 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem }
 footer p { margin-top: .75rem }
 
-/* Landing: the channel's colours, and one payment going through a crash */
-.hero { background: var(--navy); color: var(--light); padding-block: clamp(2.5rem, 6vw, 5rem) }
+/* The top of a course and of its lessons: a cover in the course's colour, with its icon on the edge */
+.cover { height: clamp(5.5rem, 14vw, 10rem); background: var(--tint) }
+.course-icon { display: block; width: 4.5rem; height: 4.5rem; color: var(--accent) }
+.cover + .wrap .course-icon { margin-top: -2.25rem }
+.head { padding-block: clamp(2rem, 5vw, 3.5rem) 1.5rem }
+.cover + .head, .cover + header { padding-top: 0 }
+.cover + .wrap h1 { margin-top: 1rem }
+.head .links { margin-top: 1.5rem }
+
+/* Landing: one payment going through a crash */
+.hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2rem, 4vw, 3rem) }
 .hero > .wrap { display: grid; gap: 3rem 4rem; align-items: center }
 .hero .wrap > * { min-width: 0 }
-.hero .lead { color: var(--dim) }
-.hero .links { margin-top: 1.75rem; align-items: center }
-.hero .links a:not(.button) { color: var(--light) }
-.hero .button { border-color: var(--amber); background: var(--amber); color: var(--navy) }
-.hero .button:hover { background: transparent; color: var(--amber) }
-.sim { padding: 1.4rem; border: 1px solid #2a3450; border-radius: 16px; background: #121a2d }
-.sim b { display: block; font-size: .95rem; font-weight: 400; color: var(--dim) }
+.hero .links { margin-top: 1.5rem }
+.sim { padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgb(0 0 0 / .05) }
+.sim b { display: block; font-size: .875rem; font-weight: 400; color: var(--muted) }
 .sim-code { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem }
-.sim-code span { color: var(--amber); font-weight: 700 }
-.sim-ram, .sim-disk > div { padding: .9rem 1rem 1rem; border-radius: 10px; border: 2px solid #2a3450; transition: opacity .35s, border-color .35s, background .35s }
-.sim-ram { margin-top: 1rem; border-color: var(--engine) }
-.sim-disk { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: .8rem }
-.order { display: inline-block; margin-top: .5rem; padding: .3rem .75rem; border-radius: 6px; background: var(--engine); color: var(--navy); font-weight: 700 }
-.order.old { background: #2a3450; color: var(--light) }
+.sim-code span { color: var(--strong); font-weight: 600 }
+.sim-ram, .sim-disk > div { padding: .8rem .9rem .9rem; border-radius: 8px; border: 1px solid transparent; background: var(--soft); transition: opacity .35s, border-color .35s, background .35s }
+.sim-ram { margin-top: 1rem }
+.sim-disk { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .6rem }
+.order, .tag { display: inline-block; padding: .1rem .55rem; border-radius: 5px; background: var(--tint); color: var(--strong); font-size: .875rem; font-weight: 600 }
+.order { margin-top: .4rem }
+.order.old { background: #e6e5e1; color: var(--ink) }
 .sim-say { min-height: 3.2em; margin-top: 1rem }
-.hero .sim .links { margin-top: .9rem }
-[data-step="1"] .sim-ram { border: 2px dashed #56617f }
-[data-step="1"] .sim-ram .order { background: none; padding-inline: 0; color: var(--dim) }
-[data-step="2"] .sim-journal { border-color: var(--amber); background: #2b2614 }
+.hero .sim .links { margin-top: .75rem }
+[data-step="1"] .sim-ram { border: 1px dashed #a5a39c; background: none }
+[data-step="1"] .sim-ram .order { background: none; padding-inline: 0; color: var(--muted) }
+[data-step="2"] .sim-journal { border-color: var(--accent); background: var(--tint) }
 @media (min-width: 900px) { .hero > .wrap { grid-template-columns: 1.1fr 1fr } }
 
-.big { font-size: clamp(1.7rem, 3.4vw, 2.4rem) }
-.big a { color: inherit; text-decoration: none }
-.big a:hover { text-decoration: underline 2px }
-.feature { display: grid; gap: 1.75rem 3rem; align-items: center; margin-top: 1.5rem }
-.feature > * { min-width: 0 }
-.feature-text > * + * { margin-top: .9rem }
-.feature .map { padding: 0; font-size: 1rem }
-.feature .n { margin-right: .3rem }
-.feature .part { padding-inline: .25rem }
-.next { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.5rem; margin-top: 2rem; padding: 1.2rem 1.4rem; border: 2px dashed var(--line); border-radius: 14px; color: var(--muted) }
-.next .big { font-size: 1.5rem; color: var(--ink) }
-.next .state { margin: 0 0 0 auto }
-@media (min-width: 960px) {
-  .feature { grid-template-columns: 5fr 7fr }
-}
-
-.cards { display: grid; gap: 1.25rem; margin-top: 1.75rem }
+.cards { display: grid; gap: 1rem; margin-top: 1.5rem }
 .cards > * { min-width: 0 }
-.cards article { padding: 1.4rem; border: 1px solid var(--line); border-radius: 14px; background: #fff }
-.cards pre { margin-block: 1rem; background: var(--navy); color: var(--light) }
-.cards pre b { color: var(--amber); font-weight: 400 }
-.follow a { display: flex; align-items: center; gap: 1.1rem; padding: 1.3rem 1.4rem; border-radius: 14px; background: var(--navy); color: var(--dim); text-decoration: none }
-.follow a:hover { outline: 3px solid var(--amber) }
-.follow svg { flex: none; width: 2.4rem; height: 2.4rem; color: var(--amber) }
-.follow b { display: block; font-size: 1.25rem; line-height: 1.3; color: #fff }
+.cards article { border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+.cards pre { margin-block: .9rem }
+.cards pre b { color: var(--strong); font-weight: 400 }
+/* A course as a gallery card, with a small cover */
+.gallery .cover { height: 6.5rem }
+.gallery .course-icon { width: 3rem; height: 3rem; margin-top: -1.5rem }
+.gallery .text { padding: 0 1.25rem 1.4rem }
+.gallery .text > * + * { margin-top: .6rem }
+.gallery h3 { font-size: 1.25rem }
+.gallery p { color: var(--muted) }
+.follow a { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: 10px; background: var(--soft); color: var(--muted); text-decoration: none }
+.follow a:hover { background: #efeeeb }
+.follow svg { flex: none; width: 1.8rem; height: 1.8rem; color: var(--ink) }
+.follow b { display: block; font-weight: 600; color: var(--title) }
 @media (min-width: 800px) { .cards { grid-template-columns: 1fr 1fr } }
-.three article { display: flex; flex-direction: column; align-items: start }
+.three article { display: flex; flex-direction: column; align-items: start; padding: 1.2rem }
+.three h3 { margin-top: .7rem }
 .three pre { flex: 1; width: 100%; white-space: pre-wrap }
 @media (min-width: 1000px) { .three { grid-template-columns: repeat(3, 1fr) } }
 .pair .full { grid-column: 1 / -1 }
 
 /* A course in the course list */
 .course { display: grid; gap: 1.5rem 4rem; padding-block: 2.5rem; border-top: 1px solid var(--line) }
-.course h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem) }
-.course h2 a { color: inherit; text-decoration-thickness: 2px }
+h2 a, h3 a { text-decoration: none }
+h2 a:hover, h3 a:hover { text-decoration: underline }
+.course h2 { margin-top: .8rem }
 .course .button { margin-top: 1.5rem }
-.course h3 { font-size: 1.0625rem }
 .course h3 ~ h3 { margin-top: 1.25rem }
 .names { display: flex; flex-wrap: wrap; gap: .1rem 1.25rem; margin-top: .3rem }
-.state { margin-top: .6rem; font-weight: 700 }
+.state { margin-top: .6rem }
 
 .pair { display: grid; gap: 2rem 4rem; margin-top: 2rem }
 .pair > * { min-width: 0 }
 .pair p { margin-block: .4rem .9rem; color: var(--muted) }
 .pair .links { margin-top: .75rem }
-.soft { background: var(--soft) }
 @media (min-width: 800px) {
   .course, .pair { grid-template-columns: 1fr 1fr }
 }
 
 /* The engine map */
 .map + section { padding-top: clamp(2.5rem, 5vw, 3.5rem) }
-.map .part { display: block; padding: .8rem .5rem; border: 1px solid #e9b98f; border-radius: 8px; background: #fff; color: var(--ink); text-decoration: none; text-align: center }
+.map .part { display: block; padding: .8rem .5rem; border: 1px solid var(--edge); border-radius: 8px; background: #fff; color: var(--ink); text-decoration: none; text-align: center }
 .map span.part { border-style: dashed; background: none; color: var(--muted) }
 .map a.part { font-weight: 700 }
-.map a:hover { border-color: var(--deep); box-shadow: inset 0 0 0 1px var(--deep) }
+.map a:hover { border-color: var(--title); box-shadow: inset 0 0 0 1px var(--title) }
 .map .n { margin-right: .5rem; color: var(--muted); font-variant-numeric: tabular-nums }
 .memory, .disk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; padding: 1rem; border-radius: 14px }
-.memory { border: 2px solid var(--engine); background: var(--tint) }
+.memory { border: 1px solid var(--edge); background: var(--tint) }
 .disk { margin-top: .8rem; background: var(--soft); border: 1px solid var(--line) }
 .map .disk .part { border-color: var(--line) }
-.map .disk a:hover { border-color: var(--deep) }
+.map .disk a:hover { border-color: var(--title) }
 .map .connection, .disk p, .map .transactions, .map .cache, .map .journal { grid-column: 1 / -1 }
 .map .connection { padding-left: .9rem; text-align: left }
 .disk p { align-self: center; font-weight: 700 }
@@ -146,13 +143,13 @@ footer p { margin-top: .75rem }
   .map .checkpoints { grid-column: span 5 }
 }
 
-/* The map on a lesson's page: the current part is filled with the engine's colour */
-.map [aria-current], .map .disk [aria-current] { background: var(--engine); border-color: var(--engine); color: var(--deep); font-weight: 700 }
+/* The map on a lesson's page: the current part is filled with the course's colour */
+.map [aria-current], .map .disk [aria-current] { background: var(--accent); border-color: var(--accent); color: var(--title); font-weight: 700 }
 .map [aria-current] .n { color: inherit }
 
 .lessons { margin-top: 2rem; border-bottom: 1px solid var(--line) }
 .lessons li { display: grid; grid-template-columns: 2.2rem 1fr; gap: .2rem .5rem; padding-block: 1.1rem; border-top: 1px solid var(--line) }
-.lessons .n { font: 700 1.2rem/1.35 Roboto, sans-serif; color: var(--muted); font-variant-numeric: tabular-nums }
+.lessons .n { font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums }
 .lessons p { color: var(--muted) }
 .lessons .links { grid-column: 2; align-items: baseline }
 .lessons .links span { color: var(--muted) }
@@ -165,24 +162,21 @@ footer p { margin-top: .75rem }
 
 /* A lesson to read. Three gaps: inside an idea, around a picture, between ideas */
 .lesson { --in: 1.15rem; --around: 2rem; --between: 3.25rem }
-.lesson > header { padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.25rem, 5vw, 3.5rem); background: var(--navy); color: var(--dim) }
-.lesson > header a:not(.button) { color: var(--light) }
-.lesson h1 { margin-top: .6rem; color: var(--light) }
-.lesson .lead { max-width: 46rem; margin-top: .9rem; color: var(--light); font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.4; text-wrap: balance }
-.lesson > header .links { margin-top: 1.6rem; align-items: center }
-.lesson > header .button { border-color: var(--amber); background: var(--amber); color: var(--navy) }
-.lesson > header .button:hover { background: transparent; color: var(--amber) }
-.lesson > header :focus-visible { outline-color: var(--amber) }
+.lesson > header { padding-bottom: 1rem; color: var(--muted) }
+.lesson > header p:first-of-type { margin-top: 1rem }
+.cover + header h1 { margin-top: .4rem }
+.lesson .lead { max-width: 46rem; margin-top: .7rem; font-size: clamp(1.15rem, 2.2vw, 1.4rem); line-height: 1.45; text-wrap: balance }
+.lesson > header .links { margin-top: 1.4rem }
 .columns { padding-block: clamp(2rem, 5vw, 3.5rem) 0 }
 .rail { display: none }
-.prose { min-width: 0; font-size: 1.125rem; line-height: 1.7 }
+.prose { min-width: 0; font-size: 1.0625rem; line-height: 1.7 }
 .prose > * + * { margin-top: var(--in) }
 .prose > p, .prose > h2, .prose > ul, .prose > .steps { max-width: 40rem }
-.prose > h2 { margin-top: var(--between); font-size: clamp(1.6rem, 3vw, 1.9rem) }
+.prose > h2 { margin-top: var(--between); font-size: 1.5rem }
 .prose > h2 + * { margin-top: .7rem }
 .prose > pre, .prose > figure, .prose > table { margin-block: var(--around) }
 .prose > p + pre { margin-top: 1.25rem }
-.prose pre { padding: 1.1rem 1.3rem; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-size: .95rem }
+.prose pre { padding: 1.1rem 1.3rem; font-size: .9rem }
 @media (max-width: 639px) { .prose pre { white-space: pre-wrap; overflow-wrap: anywhere } }
 .prose :not(pre) > code { overflow-wrap: anywhere }
 .prose figcaption { max-width: 40rem; margin-top: .8rem; color: var(--muted); font-size: 1rem; line-height: 1.5 }
@@ -191,9 +185,9 @@ footer p { margin-top: .75rem }
 .steps li + li { margin-top: .5rem }
 .prose table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.45 }
 .prose th, .prose td { padding: .7rem .8rem .7rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
-/* The decision is what the reader takes away, so it is the one dark block on the page */
-.prose > aside { margin-top: var(--between); padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 16px; background: var(--navy); color: var(--light) }
-.prose aside h2 { color: var(--amber); font-size: clamp(1.6rem, 3vw, 1.9rem) }
+/* The decision is what the reader takes away: a callout in the course's colour, the only one on the page */
+.prose > aside { margin-top: var(--between); padding: clamp(1.25rem, 3vw, 1.75rem); border-radius: 10px; background: var(--tint) }
+.prose aside h2 { color: var(--strong); font-size: 1.35rem }
 .prose aside p { max-width: 38rem; margin-top: .9rem }
 .prose > .checked { margin-top: 1.5rem; color: var(--muted); font-size: .95rem; line-height: 1.5 }
 @media (min-width: 1000px) {
@@ -202,19 +196,19 @@ footer p { margin-top: .75rem }
   .rail li { border-left: 2px solid var(--line) }
   .rail a { display: block; padding: .5rem 0 .5rem 1.1rem; color: var(--muted); text-decoration: none }
   .rail a:hover { color: var(--ink) }
-  .rail [aria-current] { margin-left: -2px; border-left: 4px solid var(--engine); padding-left: calc(1.1rem - 2px); color: var(--ink); font-weight: 700 }
+  .rail [aria-current] { margin-left: -2px; border-left: 4px solid var(--accent); padding-left: calc(1.1rem - 2px); color: var(--ink); font-weight: 700 }
 }
 .where .map { margin-top: 1.25rem; padding: 0 }
 .flow, .cells { display: flex; font-size: 1rem; line-height: 1.35 }
 .flow { flex-direction: column; gap: 1.6rem }
 .flow li, .cells li { flex: 1; display: grid; place-content: center; position: relative; padding: .75rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); text-align: center }
-.flow .hot, .cells .hot { border-color: var(--engine); background: var(--tint) }
+.flow .hot, .cells .hot { border-color: var(--accent); background: var(--tint) }
 .flow li + li::before { content: "↓"; position: absolute; top: -1.5rem; left: 0; right: 0; color: var(--muted) }
 .cells { gap: 2px }
 .cells li { border-radius: 0; padding-inline: .2rem }
 .around { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: 2.5rem }
 .around a, .around p { color: var(--muted); text-decoration: none }
-.around b { display: block; color: var(--ink); font: 700 1.7rem/1.25 Oswald, Impact, sans-serif }
+.around b { display: block; color: var(--ink); font-size: 1.25rem; font-weight: 600 }
 .around a:hover b { text-decoration: underline 2px }
 .around span { display: block }
 .around > :not([rel=prev]) { margin-left: auto; text-align: right }

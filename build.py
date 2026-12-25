@@ -10,12 +10,17 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 YT="https://www.youtube.com/@KnowledgeDrivenEngineering"; IG="https://www.instagram.com/knowledge.driven.engineering/"
 GH="https://github.com/marcosmol204/knowledge-driven-engineering-page"; LABS=GH+"/tree/main/wiredtiger/labs"
 PL="https://www.youtube.com/playlist?list=PLb1sG4WuiRyQ"
-ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Crect x='7' y='7' width='18' height='11' rx='2' fill='%23ec6c03'/%3E%3Crect x='7' y='21' width='18' height='4' rx='2' fill='%23fff'/%3E%3C/svg%3E"
+ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E"
 CUR=' aria-current="page"'
-MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f1d1a"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#ec6c03"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>'
+MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>'
 YTI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg>'
 IGI='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg>'
-def page(path,title,desc,body,root,here=""):
+# A course's icon takes its colour from the course's class in style.css
+def icon(shape): return f'<svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/>{shape}</svg>'
+WT=icon('<rect x="7" y="7" width="18" height="11" rx="2" fill="#fff"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/>')
+MDB=icon('<path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M13 8c-3 0-3 1.5-3 4s-.5 4-3 4c2.5 0 3 1.5 3 4s0 4 3 4M19 8c3 0 3 1.5 3 4s.5 4 3 4c-2.5 0-3 1.5-3 4s0 4-3 4"/>')
+COVER='<div class="cover"></div>'
+def page(path,title,desc,body,root,here="",course=""):
     nav="\n".join(f'    <a href="{h}"{CUR if t==here else ""}>{t}</a>' for t,h in [("Courses",root+"courses/"),("Labs",root+"#labs")])
     open(path,"w").write(f'''<!doctype html>
 <html lang="en">
@@ -31,7 +36,7 @@ def page(path,title,desc,body,root,here=""):
 <link rel="stylesheet" href="{root}style.css">
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "66fa91776c9a4cda9019a39ac35532bd"}}'></script><!-- End Cloudflare Web Analytics -->
 </head>
-<body>
+<body{f' class="{course}"' if course else ''}>
 <header class="wrap top">
   <a class="brand" href="{root or "./"}">{MARK}Knowledge Driven Engineering</a>
   <nav aria-label="Main">
@@ -126,28 +131,36 @@ page("index.html","Knowledge Driven Engineering: free courses on engineering int
 
   <section class="wrap" aria-labelledby="courses">
     <h2 id="courses">Courses</h2>
-    <article class="feature" id="wiredtiger">
-      <div class="feature-text">
-        <h3 class="big"><a href="wiredtiger/">The Engine Behind MongoDB</a></h3>
-        <p>WiredTiger is the storage engine inside MongoDB. Learn its twelve parts one at a time, and see why your database behaves the way it does.</p>
-        <p class="state">The first 3 lessons are out, each with a video and a lab</p>
-        <a class="button" href="wiredtiger/">Open the course</a>
-      </div>
-      {engine(base="wiredtiger/",css="map")}
-    </article>
-    <article class="next" id="mongodb">
-      <h3 class="big">MongoDB Internals</h3>
-      <p>One level up, from the engine to the database around it.</p>
-      <p class="state">Coming next</p>
-    </article>
+    <div class="cards gallery">
+      <article class="wiredtiger" id="wiredtiger">
+        {COVER}
+        <div class="text">
+          {WT}
+          <h3><a href="wiredtiger/">The Engine Behind MongoDB</a></h3>
+          <p>WiredTiger is the storage engine inside MongoDB. Learn its twelve parts one at a time, and see why your database behaves the way it does.</p>
+          <p class="state"><span class="tag">The first 3 lessons are out, each with a video and a lab</span></p>
+          <a class="button" href="wiredtiger/">Open the course</a>
+        </div>
+      </article>
+      <article class="mongodb" id="mongodb">
+        {COVER}
+        <div class="text">
+          {MDB}
+          <h3>MongoDB Internals</h3>
+          <p>One level up, from the engine to the database around it.</p>
+          <p class="state"><span class="tag">Coming next</span></p>
+        </div>
+      </article>
+    </div>
   </section>
 
-  <section class="soft" aria-labelledby="labs">
+  <section aria-labelledby="labs">
     <div class="wrap">
       <h2 id="labs">Labs</h2>
       <p class="note">Don't take our word for it. Each lab is a short script that runs against a real MongoDB in Docker. <a href="wiredtiger/#labs">Set up the labs</a></p>
-      <div class="cards three">
+      <div class="cards three wiredtiger">
         <article>
+          <span class="tag">WiredTiger</span>
           <h3>Is the order lost after a crash?</h3>
           <pre tabindex="0" aria-label="The crash lab"><b>$ npm run 0</b>
 order.save() returned: paid
@@ -156,6 +169,7 @@ mongod restarted, findById says: paid</pre>
           <a href="{LABS}#0-the-crash">Crash lab on GitHub</a>
         </article>
         <article>
+          <span class="tag">WiredTiger</span>
           <h3>How many connections reach the engine?</h3>
           <pre tabindex="0" aria-label="The connection lab"><b>$ npm run 1</b>
 client connections: 503
@@ -163,6 +177,7 @@ WiredTiger opened: 1</pre>
           <a href="{LABS}#1-the-connection">Connection lab on GitHub</a>
         </article>
         <article>
+          <span class="tag">WiredTiger</span>
           <h3>What does an open transaction keep?</h3>
           <pre tabindex="0" aria-label="The session lab"><b>$ npm run 2</b>
 500 connections, idle
@@ -202,7 +217,9 @@ WiredTiger sessions: 124</pre>
 
 page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a free course",
 "A free course on WiredTiger, the storage engine inside MongoDB: twelve core concepts to read or watch, and labs you can run.",f'''
+  {COVER}
   <div class="wrap head">
+    {WT}
     <h1>The Engine Behind MongoDB</h1>
     <p class="lead">A free course on WiredTiger, the storage engine inside MongoDB. Twelve core concepts, to read or to watch, with labs to check it yourself. No WiredTiger experience needed.</p>
     <div class="links">{watch_first} <a href="{PL}">Playlist on YouTube</a> <a href="#labs">Run the labs</a></div>
@@ -218,7 +235,7 @@ page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a
     </ol>
   </section>
 
-  <section class="wrap soft" aria-labelledby="labs">
+  <section class="wrap" aria-labelledby="labs">
     <h2 id="labs">Labs</h2>
     <p class="note">You need Docker and Node.js 20.19 or newer. Set up once:</p>
     <pre style="margin-top: 1rem" tabindex="0" aria-label="Set up the labs">git clone {GH}.git
@@ -256,7 +273,7 @@ After 500 findById         514                  1</pre>
         <p class="links"><a href="{LABS}#2-the-session">Session lab on GitHub</a></p>
       </div>
     </div>
-  </section>''',"../")
+  </section>''',"../",course="wiredtiger")
 
 names=" ".join(f'<li>{f"""<a href="{link(l,"../wiredtiger/")}">{l[1]}</a>""" if link(l) else l[1]}</li>' for l in LESSONS[1:])
 page("courses/index.html","Courses | Knowledge Driven Engineering",
@@ -266,10 +283,11 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
     <p class="lead">Each course opens up one real system and follows it down, one concept at a time. All of them are free.</p>
   </div>
   <div class="wrap">
-    <article class="course">
+    <article class="course wiredtiger">
       <div>
+        {WT}
         <h2><a href="../wiredtiger/">The Engine Behind MongoDB</a></h2>
-        <p class="state">The first 3 lessons are out, each with a video and a lab</p>
+        <p class="state"><span class="tag">The first 3 lessons are out, each with a video and a lab</span></p>
         <p class="note">WiredTiger, the storage engine inside MongoDB: how it takes a write, keeps it in memory, and gets it safely to disk.</p>
         <a class="button" href="../wiredtiger/">Open the course</a>
       </div>
@@ -280,10 +298,11 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
         <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li></ul>
       </div>
     </article>
-    <article class="course">
+    <article class="course mongodb">
       <div>
+        {MDB}
         <h2>MongoDB Internals</h2>
-        <p class="state">Coming next</p>
+        <p class="state"><span class="tag">Coming next</span></p>
         <p class="note">One level up, from the engine to the database around it.</p>
       </div>
       <p><a href="{YT}">Subscribe on YouTube</a> to hear when it starts.</p>
@@ -309,7 +328,9 @@ for l in READY:
         around.append(f'<a rel="next" href="{link(to)}"><span>Next lesson{"" if ready(to[0]) else ", on YouTube"}</span>{inside}</a>' if link(to) else f'<p><span>Next lesson, coming soon</span>{inside}</p>')
     page(f"wiredtiger/{id}.html",f"{name}: {q}" if n else f"{name}: The Engine Behind MongoDB",f"{q} {'Lesson '+str(n)+' of 12' if n else 'The first lesson'} in The Engine Behind MongoDB, a free course on WiredTiger.",f'''
   <article class="lesson">
+    {COVER}
     <header class="wrap">
+      {WT}
       <p><a href="./">The Engine Behind MongoDB</a>{f", lesson {n} of 12" if n else ""}</p>
       <h1>{name}</h1>
       <p class="lead">{q}</p>
@@ -343,7 +364,7 @@ for l in READY:
     }}
     addEventListener("scroll", mark, {{ passive: true }})
     mark()
-  </script>''',"../")
+  </script>''',"../",course="wiredtiger")
 
 # Self-check: every local link and anchor exists, and no id is used twice.
 pages=["index.html","courses/index.html","wiredtiger/index.html"]+[f"wiredtiger/{l[0]}.html" for l in READY]

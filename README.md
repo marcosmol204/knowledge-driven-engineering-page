@@ -14,6 +14,6 @@ Free courses on what happens underneath your code, for backend and fullstack eng
 
 The site's pages are built by `python3 build.py`, from the lessons in `src/`.
 
-The code is under the MIT license. The site's fonts, Oswald and Roboto, have their own open licenses.
+The code is under the MIT license. The site's font, Inter, has its own open license.
 
 MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.
