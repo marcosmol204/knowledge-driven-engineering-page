@@ -42,15 +42,15 @@ between the payment and the crash: run it again.
 
 ```
 One instance             client connections:   3   WiredTiger opened: 1
-Five more, pools full    client connections: 504   WiredTiger opened: 1
-After 500 findById       client connections: 504   WiredTiger opened: 1
+Five more, pools full    client connections: 503   WiredTiger opened: 1
+After 500 findById       client connections: 514   WiredTiger opened: 1
 Every call returned: order 65f000000000000000000001, paid
 
 A second mongod on the same directory:
 DBPathInUse: Unable to lock the lock file: /data/db/mongod.lock ...
 ```
 
-Your first number can differ by a few connections. Try next: set `POOL` to 10 in `01-connection.js`. Which number changes, and which
+Your client connections can differ by a few connections. Try next: set `POOL` to 10 in `01-connection.js`. Which number changes, and which
 one does not?
 
 ## If a port is taken
