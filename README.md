@@ -9,7 +9,7 @@ Free courses on what happens underneath your code, for backend and fullstack eng
 
 | Course | Code | State |
 |---|---|---|
-| [The Engine Behind MongoDB: WiredTiger Internals](https://marcosmol204.github.io/knowledge-driven-engineering-page/wiredtiger/) | [`wiredtiger/labs`](wiredtiger/labs) | First lesson and two labs ready |
+| [The Engine Behind MongoDB: WiredTiger Internals](https://marcosmol204.github.io/knowledge-driven-engineering-page/wiredtiger/) | [`wiredtiger/labs`](wiredtiger/labs) | Three videos, three labs and the first written lesson ready |
 | MongoDB Internals | | Coming soon |
 
 The site's pages are built by `python3 build.py`, from the lessons in `src/`.
