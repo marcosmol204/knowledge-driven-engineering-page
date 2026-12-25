@@ -1,0 +1,305 @@
+"""Builds the site's pages: python3 build.py
+
+The text of each lesson is in src/wiredtiger/<lesson>.html. A lesson
+can be read on the site once that file exists. To publish a video, put its YouTube id and length in LESSONS.
+Edit here or in src/, never in the built pages. It stops if a local link is broken."""
+import os
+import re
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+YT="https://www.youtube.com/@KnowledgeDrivenEngineering"; IG="https://www.instagram.com/knowledge.driven.engineering/"
+GH="https://github.com/marcosmol204/knowledge-driven-engineering-page"; LABS=GH+"/tree/main/wiredtiger/labs"
+ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Crect x='7' y='7' width='18' height='11' rx='2' fill='%23ec6c03'/%3E%3Crect x='7' y='21' width='18' height='4' rx='2' fill='%23fff'/%3E%3C/svg%3E"
+CUR=' aria-current="page"'
+MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f1d1a"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#ec6c03"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>'
+YTI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg>'
+IGI='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg>'
+def page(path,title,desc,body,root,here=""):
+    nav="\n".join(f'    <a href="{h}"{CUR if t==here else ""}>{t}</a>' for t,h in [("Courses",root+"courses/"),("Labs",root+"#labs")])
+    open(path,"w").write(f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<link rel="icon" href="{ICON}">
+<link rel="stylesheet" href="{root}style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="{root or "./"}">{MARK}Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+{nav}
+    <a class="icon" href="{YT}" aria-label="YouTube">{YTI}</a>
+    <a class="icon" href="{IG}" aria-label="Instagram">{IGI}</a>
+  </nav>
+</header>
+<main>
+{body.strip()}
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="{YT}">YouTube</a>
+    <a href="{IG}">Instagram</a>
+    <a href="{GH}">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>
+''')
+
+# id, name, question, YouTube id ("" until it is published), length, lab ("" until it is published)
+LESSONS=[("start","Start here","MongoDB crashed right after a save. Is the order lost?","","3:04","#0-the-crash"),
+("connection","Connection","500 client connections. How many reach the engine?","","3:38","#1-the-connection"),
+("session","Session","What does the database hold while your code waits?","","",""),
+("cursor","Cursor","Who keeps your place in a find between batches?","","",""),
+("btree","B-tree","How does a find reach one document among millions?","","",""),
+("update-chains","Update chains","One document, two versions. Where do both live?","","",""),
+("transactions","Transactions","Why does MongoDB say “snapshot too old”?","","",""),
+("cache","Cache","Why do inserts wait on disk when they only change memory?","","",""),
+("blocks","Blocks","You deleted half the documents. Where did the disk space go?","","",""),
+("reconciliation","Reconciliation","Why does MongoDB write a deleted document to disk again?","","",""),
+("history-store","History store","Where does MongoDB keep the older versions?","","",""),
+("checkpoints","Checkpoints","How do the files on disk come to agree with each other?","","",""),
+("journal","Journal","The commit returned success. Does it survive a crash?","","","")]
+READY=[l for l in LESSONS if os.path.exists(f"src/wiredtiger/{l[0]}.html")]
+def ready(id): return any(l[0]==id for l in READY)
+def row(n,l):
+    id,name,q,v,t,lab=l
+    k=f'<a href="{id}.html" aria-label="Read {name}">Read</a> ' if ready(id) else "<span></span> "
+    k+=f'<a href="https://youtu.be/{v}" aria-label="Watch {name}, {t}">Watch ({t})</a>' if v else "<span>Video coming</span>"
+    if lab:k+=f' <a href="{LABS}{lab}" aria-label="{name} lab">Lab</a>'
+    return f'''      <li id="{id}">
+        <span class="n">{n or ""}</span>
+        <div><h3>{name}</h3><p>{q}</p></div>
+        <div class="links">{k}</div>
+      </li>'''
+num={l[0]:(i,l[1]) for i,l in enumerate(LESSONS)}
+def m(id,here,base):
+    i,n=num[id]
+    if not ready(id): return f'      <span class="part {id}"><span class="n">{i}</span>{n}</span>'
+    return f'      <a class="part {id}" href="{base}{id}.html"{CUR if id==here else ""}><span class="n">{i}</span>{n}</a>'
+j="\n".join
+def engine(here="",base="",css="wrap map"): return f'''<nav class="{css}" aria-label="Map of the engine">
+    <div class="memory">
+{j(m(i,here,base) for i in ["connection","session","cursor","btree","update-chains","transactions","cache","reconciliation","checkpoints"])}
+    </div>
+    <div class="disk">
+      <p>On disk</p>
+{j(m(i,here,base) for i in ["blocks","history-store","journal"])}
+    </div>
+  </nav>'''
+first=LESSONS[0][3]
+watch_first=f' <a href="https://youtu.be/{first}">Watch the first video</a>' if first else ""
+page("index.html","Knowledge Driven Engineering: free courses on engineering internals",
+"Free courses on what happens underneath your code. Start with WiredTiger, the storage engine behind MongoDB: lessons to read and watch, and labs you can run.",f'''
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Code is cheap.<br>Decisions aren't.</h1>
+        <p class="lead">Free courses on what happens underneath your code, for backend and fullstack engineers. Read a lesson, then run its lab on your own machine.</p>
+        <div class="links"><a class="button" href="wiredtiger/connection.html">Read the first lesson</a> <a href="courses/">See all courses</a></div>
+      </div>
+      <div class="sim" data-step="0">
+        <p class="sim-code"><code>await order.save()</code> <span>Confirmed</span></p>
+        <div class="sim-ram"><b>Memory</b><span class="order">paid</span></div>
+        <div class="sim-disk">
+          <div class="sim-journal"><b>Journal, on disk</b><span class="order">paid</span></div>
+          <div><b>Data file, on disk</b><span class="order old">pending</span></div>
+        </div>
+        <p class="sim-say" role="status">MongoDB confirmed a payment. Its data file hasn't caught up yet.</p>
+        <div class="links"><button class="button" type="button" hidden>Crash the server</button> <a href="wiredtiger/#labs">Run it yourself</a></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="wrap" aria-labelledby="courses">
+    <h2 id="courses">Courses</h2>
+    <article class="feature" id="wiredtiger">
+      <div class="feature-text">
+        <h3 class="big"><a href="wiredtiger/">The Engine Behind MongoDB</a></h3>
+        <p>WiredTiger is the storage engine inside MongoDB. Learn its twelve parts one at a time, and see why your database behaves the way it does.</p>
+        <p class="state">First lesson and 2 labs ready</p>
+        <a class="button" href="wiredtiger/">Open the course</a>
+      </div>
+      {engine(base="wiredtiger/",css="map")}
+    </article>
+    <article class="next" id="mongodb">
+      <h3 class="big">MongoDB Internals</h3>
+      <p>One level up, from the engine to the database around it.</p>
+      <p class="state">Coming next</p>
+    </article>
+  </section>
+
+  <section class="soft" aria-labelledby="labs">
+    <div class="wrap">
+      <h2 id="labs">Labs</h2>
+      <p class="note">Don't take our word for it. Each lab is a short script that runs against a real MongoDB in Docker. <a href="wiredtiger/#labs">Set up the labs</a></p>
+      <div class="cards">
+        <article>
+          <h3>Is the order lost after a crash?</h3>
+          <pre tabindex="0" aria-label="The crash lab"><b>$ npm run 0</b>
+order.save() returned: paid
+mongod crashed
+mongod restarted, findById says: paid</pre>
+          <a href="{LABS}#0-the-crash">Crash lab on GitHub</a>
+        </article>
+        <article>
+          <h3>How many connections reach the engine?</h3>
+          <pre tabindex="0" aria-label="The connection lab"><b>$ npm run 1</b>
+              clients  WiredTiger opened
+One instance        3                  1
+Pools full        503                  1</pre>
+          <a href="{LABS}#1-the-connection">Connection lab on GitHub</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="follow">
+    <h2 id="follow">Follow along</h2>
+    <div class="cards follow">
+      <a href="{YT}">{YTI}<span><b>YouTube</b>The full lessons, in course order</span></a>
+      <a href="{IG}">{IGI}<span><b>Instagram</b>One question, one minute</span></a>
+    </div>
+  </section>
+  <script>
+    // Without JavaScript the first picture stays, with the link to the answer.
+    const sim = document.querySelector(".sim"), button = sim.querySelector("button")
+    const steps = [
+      ["paid", sim.querySelector(".sim-say").textContent, "Crash the server"],
+      ["gone", "Everything in memory is gone, and the data file says pending. Is the payment lost?", "Restart MongoDB"],
+      ["paid", "Still paid. MongoDB read the journal and brought the payment back.", "Start over"],
+    ]
+    button.hidden = false
+    button.addEventListener("click", () => {{
+      const step = sim.dataset.step = (+sim.dataset.step + 1) % steps.length
+      const [memory, say, next] = steps[step]
+      sim.querySelector(".sim-ram .order").textContent = memory
+      sim.querySelector(".sim-say").textContent = say
+      button.textContent = next
+    }})
+  </script>''',"")
+
+page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a free course",
+"A free course on WiredTiger, the storage engine inside MongoDB: twelve core concepts to read or watch, and labs you can run.",f'''
+  <div class="wrap head">
+    <h1>The Engine Behind MongoDB</h1>
+    <p class="lead">A free course on WiredTiger, the storage engine inside MongoDB. Twelve core concepts, to read or to watch, with labs to check it yourself. No WiredTiger experience needed.</p>
+    <div class="links"><a class="button" href="connection.html">Read the first lesson</a>{watch_first} <a href="#labs">Run the first lab</a></div>
+  </div>
+
+  {engine()}
+
+  <section class="wrap" aria-labelledby="lessons">
+    <h2 id="lessons">Lessons</h2>
+    <p class="note">Take them in order: each one builds on the ones before it. Connection is ready to read. The others arrive one by one, each with its video and lab.</p>
+    <ol class="lessons">
+{j(row(n,l) for n,l in enumerate(LESSONS))}
+    </ol>
+  </section>
+
+  <section class="wrap soft" aria-labelledby="labs">
+    <h2 id="labs">Labs</h2>
+    <p class="note">You need Docker and Node.js 20.19 or newer. Set up once:</p>
+    <pre style="margin-top: 1rem" tabindex="0" aria-label="Set up the labs">git clone {GH}.git
+cd knowledge-driven-engineering-page/wiredtiger/labs
+npm install
+npm run up      # starts MongoDB 8.0 in Docker
+npm run 0       # runs a lab by its number
+npm run down    # stops MongoDB and deletes the labs' data</pre>
+    <div class="pair">
+      <div>
+        <h3>0. The crash</h3>
+        <p>MongoDB confirms a payment and crashes. The data files say pending, but the restarted server says paid.</p>
+        <pre tabindex="0" aria-label="Output of the crash lab">order.save() returned: paid
+mongod crashed
+a copy opened without its journal says: pending
+mongod restarted, findById says: paid</pre>
+        <p class="links"><a href="{LABS}#0-the-crash">Crash lab on GitHub</a></p>
+      </div>
+      <div>
+        <h3>1. The connection</h3>
+        <p>The client connections climb past 500. The engine was opened once.</p>
+        <pre tabindex="0" aria-label="Output of the connection lab">                       clients  WiredTiger opened
+One instance                 3                  1
+Five more, pools full      503                  1
+After 500 findById         514                  1</pre>
+        <p class="links"><a href="{LABS}#1-the-connection">Connection lab on GitHub</a></p>
+      </div>
+    </div>
+  </section>''',"../")
+
+names=" ".join(f'<li>{f"""<a href="../wiredtiger/{l[0]}.html">{l[1]}</a>""" if ready(l[0]) else l[1]}</li>' for l in LESSONS[1:])
+page("courses/index.html","Courses | Knowledge Driven Engineering",
+"Every Knowledge Driven Engineering course: WiredTiger, the storage engine behind MongoDB, and MongoDB Internals, coming next.",f'''
+  <div class="wrap head">
+    <h1>Courses</h1>
+    <p class="lead">Each course opens up one real system and follows it down, one concept at a time. All of them are free.</p>
+  </div>
+  <div class="wrap">
+    <article class="course">
+      <div>
+        <h2><a href="../wiredtiger/">The Engine Behind MongoDB</a></h2>
+        <p class="state">First lesson and 2 labs ready</p>
+        <p class="note">WiredTiger, the storage engine inside MongoDB: how it takes a write, keeps it in memory, and gets it safely to disk.</p>
+        <a class="button" href="../wiredtiger/">Open the course</a>
+      </div>
+      <div>
+        <h3>Core concepts</h3>
+        <ol class="names">{names}</ol>
+        <h3>Labs</h3>
+        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li></ul>
+      </div>
+    </article>
+    <article class="course">
+      <div>
+        <h2>MongoDB Internals</h2>
+        <p class="state">Coming next</p>
+        <p class="note">One level up, from the engine to the database around it.</p>
+      </div>
+      <p><a href="{YT}">Subscribe on YouTube</a> to hear when it starts.</p>
+    </article>
+  </div>''',"../","Courses")
+
+for n,l in enumerate(READY):
+    id,name,q,v,t,lab=l; at=n; n=LESSONS.index(l)
+    links=f'<a class="button" href="https://youtu.be/{v}">Watch the video ({t})</a> ' if v else ""
+    if lab: links+=f'<a href="{LABS}{lab}">Run the lab</a>'
+    around=[f'<a rel="{rel}" href="{READY[k][0]}.html"><span>{label}</span>{READY[k][1]}</a>' for rel,label,k in [("prev","Previous",at-1),("next","Next",at+1)] if 0<=k<len(READY)]
+    page(f"wiredtiger/{id}.html",f"{name}: {q}" if n else f"{name}: The Engine Behind MongoDB",f"{q} {'Lesson '+str(n)+' of 12' if n else 'The first lesson'} in The Engine Behind MongoDB, a free course on WiredTiger.",f'''
+  <article class="lesson">
+    <header class="wrap">
+      <p><a href="./">The Engine Behind MongoDB</a>{f", lesson {n} of 12" if n else ""}</p>
+      <h1>{name}</h1>
+      <p class="lead">{q}</p>
+{f'      <div class="links">{links}</div>' if links else ""}
+    </header>
+    <div class="wrap prose">
+{open(f"src/wiredtiger/{id}.html").read().strip()}
+      <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+    </div>
+  </article>
+  <h2 class="wrap here">{"Where you are" if n else "The map of the engine"}</h2>
+  {engine(id)}
+  <nav class="wrap around" aria-label="Lessons">
+    {" ".join(around)}
+  </nav>''',"../")
+
+# Self-check: every local link and anchor exists, and no id is used twice.
+pages=["index.html","courses/index.html","wiredtiger/index.html"]+[f"wiredtiger/{l[0]}.html" for l in READY]
+for f in pages:
+    h=open(f).read(); ids=re.findall(r' id="([^"]+)"',h)
+    assert len(ids)==len(set(ids)),f"{f}: an id is used twice"
+    for u in re.findall(r'(?:href|src)="([^"]+)"',h):
+        if u.startswith(("http","data:")): continue
+        path,_,a=u.partition("#"); t=os.path.normpath(os.path.join(os.path.dirname(f),path)) if path else f
+        if os.path.isdir(t): t=os.path.join(t,"index.html")
+        assert os.path.exists(t),f"{f}: broken link {u}"
+        assert not a or f' id="{a}"' in open(t).read(),f"{f}: broken anchor {u}"
+print(len(pages),"pages built, local links ok")

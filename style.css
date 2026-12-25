@@ -2,7 +2,7 @@
 @font-face { font-family: Roboto; font-weight: 400; src: url(fonts/roboto-latin-400-normal.woff2) format("woff2"); font-display: swap }
 @font-face { font-family: Roboto; font-weight: 700; src: url(fonts/roboto-latin-700-normal.woff2) format("woff2"); font-display: swap }
 /* Orange is the engine's colour, as in the videos: use it for WiredTiger only. */
-:root { color-scheme: light; --ink: #37352f; --deep: #1f1d1a; --muted: #6b6a66; --line: #dad8d3; --soft: #f7f7f5; --engine: #ec6c03; --tint: #fef1e6; --link: #1a6fc4; --gutter: max(1.25rem, (100vw - 1120px) / 2) }
+:root { color-scheme: light; --ink: #37352f; --deep: #1f1d1a; --muted: #6b6a66; --line: #dad8d3; --soft: #f7f7f5; --engine: #ec6c03; --tint: #fef1e6; --link: #1a6fc4; --navy: #0a0f1c; --amber: #f5b841; --light: #e8ecf4; --dim: #9aa6c0; --gutter: max(1.25rem, (100vw - 1120px) / 2) }
 * { box-sizing: border-box; margin: 0 }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
 body { font: 400 1.0625rem/1.6 Roboto, system-ui, sans-serif; color: var(--ink); background: #fff }
@@ -25,12 +25,12 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em }
 .button { display: inline-block; padding: .7rem 1.3rem; border: 2px solid var(--deep); border-radius: 8px; background: var(--deep); color: #fff; font: 700 1rem/1.4 Roboto, sans-serif; text-decoration: none; cursor: pointer }
 .button:hover { background: #fff; color: var(--deep) }
 
-.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 2rem; padding-block: .75rem; border-bottom: 1px solid var(--line) }
-.top a { display: flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration: none }
+.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 2rem; padding-block: .75rem; background: var(--navy) }
+.top a { display: flex; align-items: center; min-height: 2.75rem; color: var(--light); text-decoration: none }
 .top nav { display: flex; align-items: center; gap: .25rem }
 .top nav a { padding-inline: .8rem; border-radius: 8px; font-weight: 700 }
-.top nav a:hover { background: var(--soft); color: var(--deep) }
-.top nav [aria-current] { text-decoration: underline 3px; text-underline-offset: .45em }
+.top nav a:hover { background: #1b2336; color: #fff }
+.top nav [aria-current] { text-decoration: underline 3px var(--amber); text-underline-offset: .45em }
 .top .brand { gap: .7rem; font: 700 1.3rem/1.2 Oswald, Impact, sans-serif }
 .brand svg { width: 2rem; height: 2rem }
 .top .icon { justify-content: center; width: 2.75rem; padding: 0 }
@@ -40,32 +40,67 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em }
   .top nav { margin-left: -.8rem; width: calc(100% + 1.4rem) }
   .top nav a:nth-child(2) { margin-right: auto }
 }
-section { padding-block: clamp(3rem, 7vw, 5rem) }
+section { padding-block: clamp(2.75rem, 6vw, 4.25rem) }
 .head { padding-block: clamp(2rem, 6vw, 4rem) clamp(2rem, 5vw, 3.5rem) }
 .head .links { margin-top: 1.5rem; align-items: center }
-footer { padding-block: 2rem 3rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem }
+footer { padding-block: 2rem 3rem; background: var(--navy); color: var(--dim); font-size: .95rem }
+footer a { color: var(--light) }
+.top :focus-visible, footer :focus-visible, .hero :focus-visible { outline-color: var(--amber) }
 footer p { margin-top: .75rem }
 
-/* Landing: the split of the video thumbnails, with the question on the engine's side */
-.hero { display: grid }
-.hero > div { min-width: 0; padding: clamp(2.5rem, 6vw, 5rem) var(--gutter) }
-.hero .button { margin-top: 1.75rem }
-.quiz { background: var(--engine); color: var(--deep) }
-.quiz .big { font-size: clamp(1.8rem, 3.4vw, 2.6rem) }
-.quiz p { margin-top: .9rem }
-.quiz a { color: inherit }
-.quiz :focus-visible { outline-color: var(--deep) }
-.quiz .picks { display: flex; flex-wrap: wrap; gap: .75rem }
-.quiz .picks .button { margin-top: 1.25rem; background: #fff; color: var(--deep) }
-.quiz .picks .button:hover, .quiz .picks [aria-pressed=true] { background: var(--deep); color: #fff }
-.quiz pre { margin-top: 1.25rem; white-space: pre-wrap }
-@media (min-width: 900px) {
-  .hero { grid-template-columns: 56% 44%; min-height: 34rem }
-  .hero > div { align-content: center; padding-right: 3rem }
-  .hero > .quiz { padding: 3rem var(--gutter) 3rem 3rem }
+/* Landing: the channel's colours, and one payment going through a crash */
+.hero { background: var(--navy); color: var(--light); padding-block: clamp(2.5rem, 6vw, 5rem) }
+.hero > .wrap { display: grid; gap: 3rem 4rem; align-items: center }
+.hero .wrap > * { min-width: 0 }
+.hero .lead { color: var(--dim) }
+.hero .links { margin-top: 1.75rem; align-items: center }
+.hero .links a:not(.button) { color: var(--light) }
+.hero .button { border-color: var(--amber); background: var(--amber); color: var(--navy) }
+.hero .button:hover { background: transparent; color: var(--amber) }
+.sim { padding: 1.4rem; border: 1px solid #2a3450; border-radius: 16px; background: #121a2d }
+.sim b { display: block; font-size: .95rem; font-weight: 400; color: var(--dim) }
+.sim-code { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem }
+.sim-code span { color: var(--amber); font-weight: 700 }
+.sim-ram, .sim-disk > div { padding: .9rem 1rem 1rem; border-radius: 10px; border: 2px solid #2a3450; transition: opacity .35s, border-color .35s, background .35s }
+.sim-ram { margin-top: 1rem; border-color: var(--engine) }
+.sim-disk { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: .8rem }
+.order { display: inline-block; margin-top: .5rem; padding: .3rem .75rem; border-radius: 6px; background: var(--engine); color: var(--navy); font-weight: 700 }
+.order.old { background: #2a3450; color: var(--light) }
+.sim-say { min-height: 3.2em; margin-top: 1rem }
+.hero .sim .links { margin-top: .9rem }
+[data-step="1"] .sim-ram { border: 2px dashed #56617f }
+[data-step="1"] .sim-ram .order { background: none; padding-inline: 0; color: var(--dim) }
+[data-step="2"] .sim-journal { border-color: var(--amber); background: #2b2614 }
+@media (min-width: 900px) { .hero > .wrap { grid-template-columns: 1.1fr 1fr } }
+
+.big { font-size: clamp(1.7rem, 3.4vw, 2.4rem) }
+.big a { color: inherit; text-decoration: none }
+.big a:hover { text-decoration: underline 2px }
+.feature { display: grid; gap: 1.75rem 3rem; align-items: center; margin-top: 1.5rem }
+.feature > * { min-width: 0 }
+.feature-text > * + * { margin-top: .9rem }
+.feature .map { padding: 0; font-size: 1rem }
+.feature .n { margin-right: .3rem }
+.feature .part { padding-inline: .25rem }
+.next { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.5rem; margin-top: 2rem; padding: 1.2rem 1.4rem; border: 2px dashed var(--line); border-radius: 14px; color: var(--muted) }
+.next .big { font-size: 1.5rem; color: var(--ink) }
+.next .state { margin: 0 0 0 auto }
+@media (min-width: 960px) {
+  .feature { grid-template-columns: 5fr 7fr }
 }
 
-/* A course, on the landing and in the course list */
+.cards { display: grid; gap: 1.25rem; margin-top: 1.75rem }
+.cards > * { min-width: 0 }
+.cards article { padding: 1.4rem; border: 1px solid var(--line); border-radius: 14px; background: #fff }
+.cards pre { margin-block: 1rem; background: var(--navy); color: var(--light) }
+.cards pre b { color: var(--amber); font-weight: 400 }
+.follow a { display: flex; align-items: center; gap: 1.1rem; padding: 1.3rem 1.4rem; border-radius: 14px; background: var(--navy); color: var(--dim); text-decoration: none }
+.follow a:hover { outline: 3px solid var(--amber) }
+.follow svg { flex: none; width: 2.4rem; height: 2.4rem; color: var(--amber) }
+.follow b { display: block; font-size: 1.25rem; line-height: 1.3; color: #fff }
+@media (min-width: 800px) { .cards { grid-template-columns: 1fr 1fr } }
+
+/* A course in the course list */
 .course { display: grid; gap: 1.5rem 4rem; padding-block: 2.5rem; border-top: 1px solid var(--line) }
 .course:first-of-type { margin-top: 2rem }
 .course h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem) }
@@ -87,24 +122,30 @@ footer p { margin-top: .75rem }
 
 /* The engine map */
 .map { padding-bottom: clamp(2rem, 5vw, 3rem) }
-.map a { display: block; padding: .8rem .5rem; border: 1px solid #e9b98f; border-radius: 8px; background: #fff; color: var(--ink); text-decoration: none; text-align: center }
+.map .part { display: block; padding: .8rem .5rem; border: 1px solid #e9b98f; border-radius: 8px; background: #fff; color: var(--ink); text-decoration: none; text-align: center }
+.map span.part { border-style: dashed; background: none; color: var(--muted) }
+.map a.part { font-weight: 700 }
 .map a:hover { border-color: var(--deep); box-shadow: inset 0 0 0 1px var(--deep) }
 .map .n { margin-right: .5rem; color: var(--muted); font-variant-numeric: tabular-nums }
 .memory, .disk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; padding: 1rem; border-radius: 14px }
 .memory { border: 2px solid var(--engine); background: var(--tint) }
 .disk { margin-top: .8rem; background: var(--soft); border: 1px solid var(--line) }
-.map .disk a { border-color: var(--line) }
+.map .disk .part { border-color: var(--line) }
 .map .disk a:hover { border-color: var(--deep) }
 .map .connection, .disk p, .map .transactions, .map .cache, .map .journal { grid-column: 1 / -1 }
-.map .connection { padding-left: .9rem; text-align: left; font-weight: 700 }
+.map .connection { padding-left: .9rem; text-align: left }
 .disk p { align-self: center; font-weight: 700 }
 @media (min-width: 800px) {
   .memory, .disk { grid-template-columns: repeat(12, minmax(0, 1fr)) }
-  .memory a, .disk a, .disk p, .map .transactions, .map .journal { grid-column: span 3 }
+  .part, .disk p, .map .transactions, .map .journal { grid-column: span 3 }
   .map .cache { grid-column: span 9 }
   .map .reconciliation { grid-column: 4 / span 4 }
   .map .checkpoints { grid-column: span 5 }
 }
+
+/* The map on a lesson's page: the current part is filled with the engine's colour */
+.map [aria-current], .map .disk [aria-current] { background: var(--engine); border-color: var(--engine); color: var(--deep); font-weight: 700 }
+.map [aria-current] .n { color: inherit }
 
 .lessons { margin-top: 2rem; border-bottom: 1px solid var(--line) }
 .lessons li { display: grid; grid-template-columns: 2.2rem 1fr; gap: .2rem .5rem; padding-block: 1.1rem; border-top: 1px solid var(--line) }
@@ -112,10 +153,50 @@ footer p { margin-top: .75rem }
 .lessons p { color: var(--muted) }
 .lessons .links { grid-column: 2; align-items: baseline }
 .lessons .links span { color: var(--muted) }
-.lessons li:target { background: var(--tint) }
+@media (max-width: 799px) { .lessons .links span:empty { display: none } }
 @media (min-width: 800px) {
-  .lessons li { grid-template-columns: 2.5rem 1fr 14rem; align-items: center }
+  .lessons li { grid-template-columns: 2.5rem 1fr 17rem; align-items: center }
   .lessons .n { align-self: start }
-  .lessons .links { grid-column: 3; display: grid; grid-template-columns: 9rem 1fr; gap: 0 }
+  .lessons .links { grid-column: 3; display: grid; grid-template-columns: 4.5rem 8.5rem 1fr; gap: 0 }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+
+/* A lesson to read */
+.lesson header { padding-block: clamp(2rem, 5vw, 3.5rem) 2rem }
+.lesson header h1 { margin-top: .4rem }
+.lesson .lead { font-size: 1.35rem }
+.lesson .links { margin-top: 1.25rem; align-items: center }
+.prose { font-size: 1.125rem; line-height: 1.7 }
+.prose > * { max-width: 42rem }
+.prose > * + * { margin-top: 1.1rem }
+.prose h2 { margin-top: 2.75rem; font-size: 1.75rem }
+.prose h2 + * { margin-top: .6rem }
+.prose pre { font-size: .9rem }
+.prose :not(pre) > code { overflow-wrap: anywhere }
+.prose figure, .prose table { margin-block: 1.75rem }
+.prose figcaption { margin-top: .7rem; color: var(--muted); font-size: 1rem; line-height: 1.5 }
+.prose .steps { padding-left: 1.4rem }
+.prose ul.steps { list-style: disc } .prose ol.steps { list-style: decimal }
+.steps li + li { margin-top: .4rem }
+.prose table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.45 }
+.prose th, .prose td { padding: .6rem .8rem .6rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+.prose aside { margin-top: 3rem; padding: 1.5rem 1.6rem; border: 2px solid var(--deep); border-radius: 12px }
+.prose aside h2 { margin-top: 0; font-size: 1.5rem }
+.prose aside p + p { margin-top: .8rem }
+.prose .checked { margin-top: 2.5rem; color: var(--muted); font-size: .95rem }
+.flow, .cells { display: flex; font-size: 1rem; line-height: 1.35 }
+.flow { flex-direction: column; gap: 1.5rem }
+.flow li, .cells li { flex: 1; display: grid; place-content: center; position: relative; padding: .75rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); text-align: center }
+.flow .hot, .cells .hot { border-color: var(--engine); background: var(--tint) }
+.flow li + li::before { content: "↓"; position: absolute; top: -1.5rem; left: 0; right: 0; color: var(--muted) }
+.cells { gap: 2px }
+.cells li { border-radius: 0; padding-inline: .2rem }
+.here { margin-top: 4rem; margin-bottom: 1.25rem; font-size: 1.75rem }
+.around { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 4rem }
+.around a { color: var(--ink); font-weight: 700; font-size: 1.15rem }
+.around span { display: block; color: var(--muted); font-weight: 400; font-size: .95rem }
+.around [rel=next] { margin-left: auto; text-align: right }
+@media (min-width: 640px) {
+  .flow { flex-direction: row; gap: 1.8rem }
+  .flow li + li::before { content: "→"; top: 0; bottom: 0; left: -1.8rem; right: auto; width: 1.8rem; display: grid; place-content: center }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } .sim-ram, .sim-disk > div { transition: none } }

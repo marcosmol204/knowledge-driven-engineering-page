@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knowledge Driven Engineering: free courses on engineering internals</title>
-<meta name="description" content="Free courses on what happens underneath your code. Start with WiredTiger, the storage engine behind MongoDB: short videos, and labs you can run.">
+<meta name="description" content="Free courses on what happens underneath your code. Start with WiredTiger, the storage engine behind MongoDB: lessons to read and watch, and labs you can run.">
 <meta property="og:title" content="Knowledge Driven Engineering: free courses on engineering internals">
-<meta property="og:description" content="Free courses on what happens underneath your code. Start with WiredTiger, the storage engine behind MongoDB: short videos, and labs you can run.">
+<meta property="og:description" content="Free courses on what happens underneath your code. Start with WiredTiger, the storage engine behind MongoDB: lessons to read and watch, and labs you can run.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Crect x='7' y='7' width='18' height='11' rx='2' fill='%23ec6c03'/%3E%3Crect x='7' y='21' width='18' height='4' rx='2' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -23,95 +23,108 @@
 </header>
 <main>
 <div class="hero">
-    <div>
-      <h1>Code is cheap.<br>Decisions aren't.</h1>
-      <p class="lead">Free courses on what happens underneath your code, for backend and fullstack engineers. Watch a video, then run the lab on your own machine.</p>
-      <a class="button" href="courses/">See the courses</a>
-    </div>
-    <div class="quiz">
-      <h2 class="big">MongoDB confirmed a payment, then crashed. Is the order lost?</h2>
-      <p>The data files on disk still say <b>pending</b>.</p>
-      <div class="picks" hidden>
-        <button class="button" type="button" aria-pressed="false" data-say="It survived.">It's lost</button>
-        <button class="button" type="button" aria-pressed="false" data-say="Right, it survived.">It survived</button>
+    <div class="wrap">
+      <div>
+        <h1>Code is cheap.<br>Decisions aren't.</h1>
+        <p class="lead">Free courses on what happens underneath your code, for backend and fullstack engineers. Read a lesson, then run its lab on your own machine.</p>
+        <div class="links"><a class="button" href="wiredtiger/connection.html">Read the first lesson</a> <a href="courses/">See all courses</a></div>
       </div>
-      <div role="status">
-        <div class="answer">
-          <p><b class="say">It survived.</b> The payment was in the journal, and MongoDB replayed it on restart. From the crash lab:</p>
-          <pre tabindex="0" aria-label="Output of the crash lab">order.save() returned: paid
-mongod crashed
-a copy opened without its journal says: pending
-mongod restarted, findById says: paid</pre>
-          <p><a href="wiredtiger/#labs">Run the crash yourself</a></p>
+      <div class="sim" data-step="0">
+        <p class="sim-code"><code>await order.save()</code> <span>Confirmed</span></p>
+        <div class="sim-ram"><b>Memory</b><span class="order">paid</span></div>
+        <div class="sim-disk">
+          <div class="sim-journal"><b>Journal, on disk</b><span class="order">paid</span></div>
+          <div><b>Data file, on disk</b><span class="order old">pending</span></div>
         </div>
+        <p class="sim-say" role="status">MongoDB confirmed a payment. Its data file hasn't caught up yet.</p>
+        <div class="links"><button class="button" type="button" hidden>Crash the server</button> <a href="wiredtiger/#labs">Run it yourself</a></div>
       </div>
     </div>
   </div>
 
   <section class="wrap" aria-labelledby="courses">
     <h2 id="courses">Courses</h2>
-    <article class="course" id="wiredtiger">
-      <div>
-        <h2><a href="wiredtiger/">The Engine Behind MongoDB</a></h2>
-        <p class="state">First 2 labs ready, videos arriving one by one</p>
-      </div>
-      <div>
-        <p>WiredTiger is the storage engine inside MongoDB. Learn its parts one at a time, from the connection to the journal, and see why your database behaves the way it does.</p>
+    <article class="feature" id="wiredtiger">
+      <div class="feature-text">
+        <h3 class="big"><a href="wiredtiger/">The Engine Behind MongoDB</a></h3>
+        <p>WiredTiger is the storage engine inside MongoDB. Learn its twelve parts one at a time, and see why your database behaves the way it does.</p>
+        <p class="state">First lesson and 2 labs ready</p>
         <a class="button" href="wiredtiger/">Open the course</a>
       </div>
+      <nav class="map" aria-label="Map of the engine">
+    <div class="memory">
+      <a class="part connection" href="wiredtiger/connection.html"><span class="n">1</span>Connection</a>
+      <span class="part session"><span class="n">2</span>Session</span>
+      <span class="part cursor"><span class="n">3</span>Cursor</span>
+      <span class="part btree"><span class="n">4</span>B-tree</span>
+      <span class="part update-chains"><span class="n">5</span>Update chains</span>
+      <span class="part transactions"><span class="n">6</span>Transactions</span>
+      <span class="part cache"><span class="n">7</span>Cache</span>
+      <span class="part reconciliation"><span class="n">9</span>Reconciliation</span>
+      <span class="part checkpoints"><span class="n">11</span>Checkpoints</span>
+    </div>
+    <div class="disk">
+      <p>On disk</p>
+      <span class="part blocks"><span class="n">8</span>Blocks</span>
+      <span class="part history-store"><span class="n">10</span>History store</span>
+      <span class="part journal"><span class="n">12</span>Journal</span>
+    </div>
+  </nav>
     </article>
-    <article class="course" id="mongodb">
-      <div>
-        <h2>MongoDB Internals</h2>
-        <p class="state">Coming next</p>
-      </div>
+    <article class="next" id="mongodb">
+      <h3 class="big">MongoDB Internals</h3>
       <p>One level up, from the engine to the database around it.</p>
+      <p class="state">Coming next</p>
     </article>
   </section>
 
-  <section class="wrap soft" aria-labelledby="labs">
-    <h2 id="labs">Labs</h2>
-    <p class="note">Don't take a video's word for it. Each lab is a short script that runs against a real MongoDB in Docker.</p>
-    <div class="pair">
-      <div>
-        <h3>The crash</h3>
-        <p>Save a payment, kill the server, and look for the order.</p>
-        <pre tabindex="0" aria-label="Command">npm run 0</pre>
-        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#0-the-crash">Crash lab on GitHub</a></p>
-      </div>
-      <div>
-        <h3>The connection</h3>
-        <p>Open about 500 client connections and count how many reach the engine.</p>
-        <pre tabindex="0" aria-label="Command">npm run 1</pre>
-        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#1-the-connection">Connection lab on GitHub</a></p>
+  <section class="soft" aria-labelledby="labs">
+    <div class="wrap">
+      <h2 id="labs">Labs</h2>
+      <p class="note">Don't take our word for it. Each lab is a short script that runs against a real MongoDB in Docker. <a href="wiredtiger/#labs">Set up the labs</a></p>
+      <div class="cards">
+        <article>
+          <h3>Is the order lost after a crash?</h3>
+          <pre tabindex="0" aria-label="The crash lab"><b>$ npm run 0</b>
+order.save() returned: paid
+mongod crashed
+mongod restarted, findById says: paid</pre>
+          <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#0-the-crash">Crash lab on GitHub</a>
+        </article>
+        <article>
+          <h3>How many connections reach the engine?</h3>
+          <pre tabindex="0" aria-label="The connection lab"><b>$ npm run 1</b>
+              clients  WiredTiger opened
+One instance        3                  1
+Pools full        503                  1</pre>
+          <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#1-the-connection">Connection lab on GitHub</a>
+        </article>
       </div>
     </div>
-    <p class="note"><a href="wiredtiger/#labs">Set up the labs</a> once, with Docker and Node.js.</p>
   </section>
 
   <section class="wrap" aria-labelledby="follow">
     <h2 id="follow">Follow along</h2>
-    <div class="pair">
-      <div>
-        <h3><a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a></h3>
-        <p>The full lessons, in course order, and one-minute quizzes.</p>
-      </div>
-      <div>
-        <h3><a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a></h3>
-        <p>One question, one minute. Guess before the countdown ends.</p>
-      </div>
+    <div class="cards follow">
+      <a href="https://www.youtube.com/@KnowledgeDrivenEngineering"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg><span><b>YouTube</b>The full lessons, in course order</span></a>
+      <a href="https://www.instagram.com/knowledge.driven.engineering/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg><span><b>Instagram</b>One question, one minute</span></a>
     </div>
   </section>
   <script>
-    // Without JavaScript the answer simply stays visible.
-    const answer = document.querySelector(".answer"), picks = document.querySelector(".picks")
-    answer.hidden = true
-    picks.hidden = false
-    picks.addEventListener("click", ({ target }) => {
-      if (!target.dataset.say) return
-      for (const b of picks.children) b.setAttribute("aria-pressed", b === target)
-      document.querySelector(".say").textContent = target.dataset.say
-      answer.hidden = false
+    // Without JavaScript the first picture stays, with the link to the answer.
+    const sim = document.querySelector(".sim"), button = sim.querySelector("button")
+    const steps = [
+      ["paid", sim.querySelector(".sim-say").textContent, "Crash the server"],
+      ["gone", "Everything in memory is gone, and the data file says pending. Is the payment lost?", "Restart MongoDB"],
+      ["paid", "Still paid. MongoDB read the journal and brought the payment back.", "Start over"],
+    ]
+    button.hidden = false
+    button.addEventListener("click", () => {
+      const step = sim.dataset.step = (+sim.dataset.step + 1) % steps.length
+      const [memory, say, next] = steps[step]
+      sim.querySelector(".sim-ram .order").textContent = memory
+      sim.querySelector(".sim-say").textContent = say
+      button.textContent = next
     })
   </script>
 </main>

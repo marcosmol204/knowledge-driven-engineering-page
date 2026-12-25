@@ -1,0 +1,38 @@
+<p>Your shop's backend runs five instances. Each one keeps a pool of up to a hundred connections to the same MongoDB server. A customer opens an order, and your code runs one line:</p>
+<pre>const order = await Order.findById(id)</pre>
+<p>On a busy day that can mean five hundred open connections. How many of them reach WiredTiger, the engine that stores the data?</p>
+
+<h2>Follow one findById</h2>
+<p>Mongoose turns <code>findById</code> into a <code>findOne</code>, and the driver takes a free connection from the pool. The query crosses the network and arrives at <code>mongod</code>. That is where your connection ends.</p>
+<p>To get the order, <code>mongod</code> asks WiredTiger, a library running inside the same process. The last step doesn't use the network at all. It is a function call.</p>
+<figure>
+  <ol class="flow"><li>Your code</li><li>Driver's pool</li><li>mongod</li><li class="hot">WiredTiger</li></ol>
+  <figcaption>Between the pool and mongod there is a network. Between mongod and WiredTiger there is a function call.</figcaption>
+</figure>
+
+<h2>Same word, different thing</h2>
+<p>WiredTiger has something called a connection too. It isn't a line between two machines. It is a database folder that one program has opened.</p>
+<p><code>mongod</code> opens that folder once, when it starts, and keeps it open while it runs. So for a single MongoDB server the answer is <b>one</b>: five hundred connections coming in, one WiredTiger connection for your data. (From MongoDB 8.2, a second, temporary instance can hold query overflow.)</p>
+<p>One connection doesn't mean one request at a time. Inside it, <code>mongod</code> opens many sessions, and each request borrows one. They are the next lesson.</p>
+
+<h2>Count them yourself</h2>
+<p>The lab opens five instances with a hundred connections each, then searches the server's log for the words "Opening WiredTiger".</p>
+<pre>                       clients  WiredTiger opened
+One instance                 3                  1
+Five more, pools full      503                  1
+After 500 findById         514                  1</pre>
+<p>With pools of ten, the first number falls to about fifty. The second is still one.</p>
+
+<h2>Why everyone shares it</h2>
+<p>Because of what lives inside, most of all the cache: the memory where WiredTiger keeps data it has loaded. Say instance one asks for our order, and it isn't in the cache. WiredTiger reads it from disk and keeps it. A moment later instance four asks for the same order. If it's still in the cache, nobody goes back to the disk.</p>
+<p>One engine means one cache for everybody, and one place that keeps track of every change.</p>
+
+<h2>What if a second server opens the folder?</h2>
+<p>We tried. It refuses to start:</p>
+<pre>DBPathInUse: Unable to lock the lock file: /data/db/mongod.lock</pre>
+<p><code>mongod</code> locks the folder for itself, and WiredTiger has a lock of its own underneath. Two programs changing the same files, each unaware of the other, would corrupt the data. So only one gets in.</p>
+
+<aside>
+  <h2>The decision: should you raise the pool?</h2>
+  <p>Raise it from a hundred to two hundred only if requests are waiting for a free connection. You get more lines to the server. You don't get a second cache or a second engine, so if requests are waiting on the engine, a bigger pool won't make it faster.</p>
+</aside>

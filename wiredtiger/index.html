@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Engine Behind MongoDB: WiredTiger Internals, a free course</title>
-<meta name="description" content="A free course on WiredTiger, the storage engine inside MongoDB: twelve core concepts, short videos, and labs you can run.">
+<meta name="description" content="A free course on WiredTiger, the storage engine inside MongoDB: twelve core concepts to read or watch, and labs you can run.">
 <meta property="og:title" content="The Engine Behind MongoDB: WiredTiger Internals, a free course">
-<meta property="og:description" content="A free course on WiredTiger, the storage engine inside MongoDB: twelve core concepts, short videos, and labs you can run.">
+<meta property="og:description" content="A free course on WiredTiger, the storage engine inside MongoDB: twelve core concepts to read or watch, and labs you can run.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Crect x='7' y='7' width='18' height='11' rx='2' fill='%23ec6c03'/%3E%3Crect x='7' y='21' width='18' height='4' rx='2' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
@@ -24,98 +24,98 @@
 <main>
 <div class="wrap head">
     <h1>The Engine Behind MongoDB</h1>
-    <p class="lead">A free course on WiredTiger, the storage engine inside MongoDB. Twelve core concepts in short videos, with labs to check it yourself. No WiredTiger experience needed.</p>
-    <div class="links"><a class="button" href="#labs">Run the first lab</a></div>
+    <p class="lead">A free course on WiredTiger, the storage engine inside MongoDB. Twelve core concepts, to read or to watch, with labs to check it yourself. No WiredTiger experience needed.</p>
+    <div class="links"><a class="button" href="connection.html">Read the first lesson</a> <a href="#labs">Run the first lab</a></div>
   </div>
 
   <nav class="wrap map" aria-label="Map of the engine">
     <div class="memory">
-      <a class="connection" href="#connection"><span class="n">1</span>Connection</a>
-      <a class="session" href="#session"><span class="n">2</span>Session</a>
-      <a class="cursor" href="#cursor"><span class="n">3</span>Cursor</a>
-      <a class="btree" href="#btree"><span class="n">4</span>B-tree</a>
-      <a class="update-chains" href="#update-chains"><span class="n">5</span>Update chains</a>
-      <a class="transactions" href="#transactions"><span class="n">6</span>Transactions</a>
-      <a class="cache" href="#cache"><span class="n">7</span>Cache</a>
-      <a class="reconciliation" href="#reconciliation"><span class="n">9</span>Reconciliation</a>
-      <a class="checkpoints" href="#checkpoints"><span class="n">11</span>Checkpoints</a>
+      <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
+      <span class="part session"><span class="n">2</span>Session</span>
+      <span class="part cursor"><span class="n">3</span>Cursor</span>
+      <span class="part btree"><span class="n">4</span>B-tree</span>
+      <span class="part update-chains"><span class="n">5</span>Update chains</span>
+      <span class="part transactions"><span class="n">6</span>Transactions</span>
+      <span class="part cache"><span class="n">7</span>Cache</span>
+      <span class="part reconciliation"><span class="n">9</span>Reconciliation</span>
+      <span class="part checkpoints"><span class="n">11</span>Checkpoints</span>
     </div>
     <div class="disk">
       <p>On disk</p>
-      <a class="blocks" href="#blocks"><span class="n">8</span>Blocks</a>
-      <a class="history-store" href="#history-store"><span class="n">10</span>History store</a>
-      <a class="journal" href="#journal"><span class="n">12</span>Journal</a>
+      <span class="part blocks"><span class="n">8</span>Blocks</span>
+      <span class="part history-store"><span class="n">10</span>History store</span>
+      <span class="part journal"><span class="n">12</span>Journal</span>
     </div>
   </nav>
 
   <section class="wrap" aria-labelledby="lessons">
     <h2 id="lessons">Lessons</h2>
-    <p class="note">Watch them in order: each one builds on the ones before it. New lessons arrive one by one, each with its lab.</p>
+    <p class="note">Take them in order: each one builds on the ones before it. Connection is ready to read. The others arrive one by one, each with its video and lab.</p>
     <ol class="lessons">
       <li id="start">
         <span class="n"></span>
         <div><h3>Start here</h3><p>MongoDB crashed right after a save. Is the order lost?</p></div>
-        <div class="links"><span>Video coming</span> <a class="lab-link" href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#0-the-crash" aria-label="Crash lab">Lab</a></div>
+        <div class="links"><span></span> <span>Video coming</span> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#0-the-crash" aria-label="Start here lab">Lab</a></div>
       </li>
       <li id="connection">
         <span class="n">1</span>
         <div><h3>Connection</h3><p>500 client connections. How many reach the engine?</p></div>
-        <div class="links"><span>Video coming</span> <a class="lab-link" href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#1-the-connection" aria-label="Connection lab">Lab</a></div>
+        <div class="links"><a href="connection.html" aria-label="Read Connection">Read</a> <span>Video coming</span> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#1-the-connection" aria-label="Connection lab">Lab</a></div>
       </li>
       <li id="session">
         <span class="n">2</span>
-        <div><h3>Session</h3><p>Why don't operations collide when they run at the same moment?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div><h3>Session</h3><p>What does the database hold while your code waits?</p></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
       <li id="cursor">
         <span class="n">3</span>
         <div><h3>Cursor</h3><p>Who keeps your place in a find between batches?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
       <li id="btree">
         <span class="n">4</span>
         <div><h3>B-tree</h3><p>How does a find reach one document among millions?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
       <li id="update-chains">
         <span class="n">5</span>
         <div><h3>Update chains</h3><p>One document, two versions. Where do both live?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
       <li id="transactions">
         <span class="n">6</span>
         <div><h3>Transactions</h3><p>Why does MongoDB say “snapshot too old”?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
       <li id="cache">
         <span class="n">7</span>
         <div><h3>Cache</h3><p>Why do inserts wait on disk when they only change memory?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
       <li id="blocks">
         <span class="n">8</span>
         <div><h3>Blocks</h3><p>You deleted half the documents. Where did the disk space go?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
       <li id="reconciliation">
         <span class="n">9</span>
         <div><h3>Reconciliation</h3><p>Why does MongoDB write a deleted document to disk again?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
       <li id="history-store">
         <span class="n">10</span>
         <div><h3>History store</h3><p>Where does MongoDB keep the older versions?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
       <li id="checkpoints">
         <span class="n">11</span>
         <div><h3>Checkpoints</h3><p>How do the files on disk come to agree with each other?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
       <li id="journal">
         <span class="n">12</span>
         <div><h3>Journal</h3><p>The commit returned success. Does it survive a crash?</p></div>
-        <div class="links"><span>Video coming</span></div>
+        <div class="links"><span></span> <span>Video coming</span></div>
       </li>
     </ol>
   </section>
