@@ -16,6 +16,17 @@ services:
       interval: 1s
       timeout: 10s
       retries: 60
+  # The cursor lab's server, started only by that lab. It forgets an idle session after 1 minute instead of 30, and looks for them often.
+  impatient:
+    image: mongo:8.0
+    profiles: ["cursor"]
+    command: ["--setParameter", "localLogicalSessionTimeoutMinutes=1", "--setParameter", "logicalSessionRefreshMillis=5000", "--setParameter", "ttlMonitorSleepSecs=3"]
+    ports: ["127.0.0.1:27019:27017"]
+    healthcheck:
+      test: mongosh --quiet --eval 'db.adminCommand("ping")'
+      interval: 1s
+      timeout: 10s
+      retries: 60
 volumes:
   data:
   replica:
