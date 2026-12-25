@@ -25,9 +25,21 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em }
 .button { display: inline-block; padding: .7rem 1.3rem; border: 2px solid var(--deep); border-radius: 8px; background: var(--deep); color: #fff; font: 700 1rem/1.4 Roboto, sans-serif; text-decoration: none; cursor: pointer }
 .button:hover { background: #fff; color: var(--deep) }
 
-.top { display: flex; justify-content: space-between; align-items: center; gap: .3rem 2rem; flex-wrap: wrap; padding-block: 1.1rem }
-.top > a { font-weight: 700; color: var(--ink); text-decoration: none; padding-block: .35rem }
-.top [aria-current] { color: var(--ink); font-weight: 700; text-decoration: none }
+.top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 2rem; padding-block: .75rem; border-bottom: 1px solid var(--line) }
+.top a { display: flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration: none }
+.top nav { display: flex; align-items: center; gap: .25rem }
+.top nav a { padding-inline: .8rem; border-radius: 8px; font-weight: 700 }
+.top nav a:hover { background: var(--soft); color: var(--deep) }
+.top nav [aria-current] { text-decoration: underline 3px; text-underline-offset: .45em }
+.top .brand { gap: .7rem; font: 700 1.3rem/1.2 Oswald, Impact, sans-serif }
+.brand svg { width: 2rem; height: 2rem }
+.top .icon { justify-content: center; width: 2.75rem; padding: 0 }
+.icon svg { width: 1.45rem; height: 1.45rem }
+@media (max-width: 639px) {
+  .top { padding-bottom: .25rem }
+  .top nav { margin-left: -.8rem; width: calc(100% + 1.4rem) }
+  .top nav a:nth-child(2) { margin-right: auto }
+}
 section { padding-block: clamp(3rem, 7vw, 5rem) }
 .head { padding-block: clamp(2rem, 6vw, 4rem) clamp(2rem, 5vw, 3.5rem) }
 .head .links { margin-top: 1.5rem; align-items: center }
