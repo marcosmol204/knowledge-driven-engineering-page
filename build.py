@@ -129,7 +129,7 @@ page("index.html","Knowledge Driven Engineering: free courses on engineering int
       <div class="feature-text">
         <h3 class="big"><a href="wiredtiger/">The Engine Behind MongoDB</a></h3>
         <p>WiredTiger is the storage engine inside MongoDB. Learn its twelve parts one at a time, and see why your database behaves the way it does.</p>
-        <p class="state">3 videos, 3 labs and the first written lesson are ready</p>
+        <p class="state">The first 3 lessons are out, each with a video and a lab</p>
         <a class="button" href="wiredtiger/">Open the course</a>
       </div>
       {engine(base="wiredtiger/",css="map")}
@@ -211,7 +211,7 @@ page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a
 
   <section class="wrap" aria-labelledby="lessons">
     <h2 id="lessons">Lessons</h2>
-    <p class="note">Take them in order: each one builds on the ones before it. The first three videos and their labs are ready, and Connection is ready to read. The others arrive one by one, each with its video and lab.</p>
+    <p class="note">Take them in order: each one builds on the ones before it. The first three are ready to read and to watch, each with its lab. The others arrive one by one.</p>
     <ol class="lessons">
 {j(row(n,l) for n,l in enumerate(LESSONS))}
     </ol>
@@ -268,7 +268,7 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
     <article class="course">
       <div>
         <h2><a href="../wiredtiger/">The Engine Behind MongoDB</a></h2>
-        <p class="state">3 videos, 3 labs and the first written lesson are ready</p>
+        <p class="state">The first 3 lessons are out, each with a video and a lab</p>
         <p class="note">WiredTiger, the storage engine inside MongoDB: how it takes a write, keeps it in memory, and gets it safely to disk.</p>
         <a class="button" href="../wiredtiger/">Open the course</a>
       </div>
@@ -294,6 +294,8 @@ for l in READY:
     links=f'<a class="button" href="https://youtu.be/{v}">Watch the video ({t})</a> ' if v else ""
     if lab: links+=f'<a{"" if v else ' class="button"'} href="{LABS}{lab}">Run the lab</a>'
     text=open(f"src/wiredtiger/{id}.html").read().strip()
+    # A lesson that is not out yet stays as plain text
+    text=re.sub(r'<a href="([\w-]+)\.html">(.*?)</a>',lambda a:a[0] if ready(a[1]) else a[2],text)
     minutes=max(1,round(len(re.sub("<[^>]+>"," ",text).split())/200))
     heads=[]
     def head(h):

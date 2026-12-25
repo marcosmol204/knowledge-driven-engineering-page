@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here: The Engine Behind MongoDB</title>
+<meta name="description" content="MongoDB crashed right after a save. Is the order lost? The first lesson in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:title" content="Start here: The Engine Behind MongoDB">
+<meta property="og:description" content="MongoDB crashed right after a save. Is the order lost? The first lesson in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Crect x='7' y='7' width='18' height='11' rx='2' fill='%23ec6c03'/%3E%3Crect x='7' y='21' width='18' height='4' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f1d1a"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#ec6c03"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+    <a class="icon" href="https://www.instagram.com/knowledge.driven.engineering/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+  </nav>
+</header>
+<main>
+<article class="lesson">
+    <header class="wrap">
+      <p><a href="./">The Engine Behind MongoDB</a></p>
+      <h1>Start here</h1>
+      <p class="lead">MongoDB crashed right after a save. Is the order lost?</p>
+      <div class="links"><a class="button" href="https://youtu.be/sF6qJaogKNo">Watch the video (3:04)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#0-the-crash">Run the lab</a> <span>2 minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+          <li><a href="#part-1">The part your code never sees</a></li>
+          <li><a href="#part-2">Getting in</a></li>
+          <li><a href="#part-3">Finding and changing the order</a></li>
+          <li><a href="#part-4">Memory and disk</a></li>
+          <li><a href="#part-5">Surviving the crash</a></li>
+          <li><a href="#part-6">Why you'd want to know</a></li>
+        </ol>
+      </nav>
+      <div class="prose">
+<p>A customer pays for an order in your shop. Your code saves it, and MongoDB answers that the change is safe on disk.</p>
+<pre>// default write concern: "majority"
+order.status = "paid"
+await order.save()</pre>
+<p>One second later the database crashes, and everything in its memory is gone. We opened the files where the orders live, and they still said <b>pending</b>. Then we restarted MongoDB and asked for the order again. It said <b>paid</b>.</p>
+<p>So where was the payment in between?</p>
+
+<h2 id="part-1">The part your code never sees</h2>
+<p>MongoDB receives your query, but keeping the data is the job of its storage engine, <b>WiredTiger</b>. It is a library that runs inside <code>mongod</code>, the MongoDB server. It decides what stays in memory, what goes to disk, and what comes back after a crash.</p>
+<p>Follow the payment through it, and you meet all twelve concepts of this course.</p>
+
+<h2 id="part-2">Getting in</h2>
+<p>MongoDB holds one <a href="connection.html">connection</a> to the engine. Your request borrows a <a href="session.html">session</a>, and a cursor takes it to the order.</p>
+
+<h2 id="part-3">Finding and changing the order</h2>
+<p>A B-tree finds that order among millions. The change doesn't erase the old order: "paid" goes in front of "pending", in an update chain. A transaction decides who can see it, and when.</p>
+
+<h2 id="part-4">Memory and disk</h2>
+<p>So far everything happened in memory, in the engine's cache. On disk the data lives in blocks, and reconciliation turns what is in memory into those blocks. If someone still needs an older version, it can move to the history store.</p>
+
+<h2 id="part-5">Surviving the crash</h2>
+<p>About once a minute, a checkpoint brings the data files up to date. Our crash came before the next one, so the files said "pending". But before MongoDB said "safe on disk", the change was already in one more place: the journal. After the crash, WiredTiger read the journal, and the payment came back.</p>
+<figure>
+  <pre>order.save() returned: paid
+mongod crashed
+a copy opened without its journal says: pending
+mongod restarted, findById says: paid</pre>
+  <figcaption>From the crash lab. The crash is the server process being killed, which is not the same as a power cut.</figcaption>
+</figure>
+<p>One detail for the curious: the lab runs a replica set with a single server. There, the journal brings back MongoDB's oplog, its record of writes, and MongoDB applies the payment from it again.</p>
+
+<aside>
+  <h2 id="part-6">Why you'd want to know</h2>
+  <p>You can use MongoDB for years without any of this, until a query gets slow, a connection pool fills up, or a server crashes. AI will give you an answer in seconds. You still have to decide if it's right. Each lesson takes one problem, explains one part of the engine, and ends on a decision it helps you make.</p>
+</aside>
+        <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where" aria-labelledby="where">
+    <h2 id="where">The map of the engine</h2>
+    <nav class="map" aria-label="Map of the engine">
+    <div class="memory">
+      <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
+      <a class="part session" href="session.html"><span class="n">2</span>Session</a>
+      <span class="part cursor"><span class="n">3</span>Cursor</span>
+      <span class="part btree"><span class="n">4</span>B-tree</span>
+      <span class="part update-chains"><span class="n">5</span>Update chains</span>
+      <span class="part transactions"><span class="n">6</span>Transactions</span>
+      <span class="part cache"><span class="n">7</span>Cache</span>
+      <span class="part reconciliation"><span class="n">9</span>Reconciliation</span>
+      <span class="part checkpoints"><span class="n">11</span>Checkpoints</span>
+    </div>
+    <div class="disk">
+      <p>On disk</p>
+      <span class="part blocks"><span class="n">8</span>Blocks</span>
+      <span class="part history-store"><span class="n">10</span>History store</span>
+      <span class="part journal"><span class="n">12</span>Journal</span>
+    </div>
+  </nav>
+    <nav class="around" aria-label="Lessons">
+      <a rel="next" href="connection.html"><span>Next lesson</span><b>Connection</b>500 client connections. How many reach the engine?</a>
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>

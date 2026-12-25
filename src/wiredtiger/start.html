@@ -1,0 +1,35 @@
+<p>A customer pays for an order in your shop. Your code saves it, and MongoDB answers that the change is safe on disk.</p>
+<pre>// default write concern: "majority"
+order.status = "paid"
+await order.save()</pre>
+<p>One second later the database crashes, and everything in its memory is gone. We opened the files where the orders live, and they still said <b>pending</b>. Then we restarted MongoDB and asked for the order again. It said <b>paid</b>.</p>
+<p>So where was the payment in between?</p>
+
+<h2>The part your code never sees</h2>
+<p>MongoDB receives your query, but keeping the data is the job of its storage engine, <b>WiredTiger</b>. It is a library that runs inside <code>mongod</code>, the MongoDB server. It decides what stays in memory, what goes to disk, and what comes back after a crash.</p>
+<p>Follow the payment through it, and you meet all twelve concepts of this course.</p>
+
+<h2>Getting in</h2>
+<p>MongoDB holds one <a href="connection.html">connection</a> to the engine. Your request borrows a <a href="session.html">session</a>, and a <a href="cursor.html">cursor</a> takes it to the order.</p>
+
+<h2>Finding and changing the order</h2>
+<p>A <a href="btree.html">B-tree</a> finds that order among millions. The change doesn't erase the old order: "paid" goes in front of "pending", in an <a href="update-chains.html">update chain</a>. A <a href="transactions.html">transaction</a> decides who can see it, and when.</p>
+
+<h2>Memory and disk</h2>
+<p>So far everything happened in memory, in the engine's <a href="cache.html">cache</a>. On disk the data lives in <a href="blocks.html">blocks</a>, and <a href="reconciliation.html">reconciliation</a> turns what is in memory into those blocks. If someone still needs an older version, it can move to the <a href="history-store.html">history store</a>.</p>
+
+<h2>Surviving the crash</h2>
+<p>About once a minute, a <a href="checkpoints.html">checkpoint</a> brings the data files up to date. Our crash came before the next one, so the files said "pending". But before MongoDB said "safe on disk", the change was already in one more place: the <a href="journal.html">journal</a>. After the crash, WiredTiger read the journal, and the payment came back.</p>
+<figure>
+  <pre>order.save() returned: paid
+mongod crashed
+a copy opened without its journal says: pending
+mongod restarted, findById says: paid</pre>
+  <figcaption>From the crash lab. The crash is the server process being killed, which is not the same as a power cut.</figcaption>
+</figure>
+<p>One detail for the curious: the lab runs a replica set with a single server. There, the journal brings back MongoDB's oplog, its record of writes, and MongoDB applies the payment from it again.</p>
+
+<aside>
+  <h2>Why you'd want to know</h2>
+  <p>You can use MongoDB for years without any of this, until a query gets slow, a connection pool fills up, or a server crashes. AI will give you an answer in seconds. You still have to decide if it's right. Each lesson takes one problem, explains one part of the engine, and ends on a decision it helps you make.</p>
+</aside>

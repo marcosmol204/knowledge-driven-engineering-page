@@ -1,0 +1,40 @@
+<p>A customer pays for an order. Your code starts a transaction, updates the order, and calls the payment provider before it commits:</p>
+<pre>session.startTransaction()
+await order.save({ session })
+await payments.charge(order)   // two seconds
+await session.commitTransaction()</pre>
+<p>The payment goes through and your code commits. It looks safe. But what was the database holding for you during those two seconds?</p>
+
+<h2>A desk in a shared office</h2>
+<p>In the last lesson, five hundred connections arrived at MongoDB and one WiredTiger connection was open for your data. A <b>session</b> lives inside that one connection. The connection can have many, and each session belongs to it.</p>
+<p>Think of a desk in a shared office. On your desk is only what your job needs: your place in the data, and your transaction. The data itself is not on the desk. It's in the cache, and everybody shares it.</p>
+<p>A desk does one job at a time. So two requests working at the same moment need two sessions, and that is how they stay out of each other's way.</p>
+
+<h2>Borrowed, then given back</h2>
+<p>Your code doesn't open these sessions. MongoDB does. When a <code>findById</code> arrives, MongoDB takes a free session, reads the order, and puts the session back. If none is free, it opens a new one and keeps it for the next request.</p>
+
+<h2>MongoDB has a session too</h2>
+<p>Careful with the word. <code>startSession()</code> gives your code a <b>MongoDB session</b>. It tells the server that some operations belong together, like the ones in a transaction. It is not a WiredTiger session: we called <code>startSession()</code> a hundred times, and the engine didn't open a single new one.</p>
+
+<h2>When does a session get used?</h2>
+<p>We counted the engine's open sessions on MongoDB 8.0:</p>
+<table>
+  <thead><tr><th scope="col">What we did</th><th scope="col">Sessions open</th></tr></thead>
+  <tbody>
+    <tr><td>One instance connected</td><td>about 25</td></tr>
+    <tr><td>500 more connections, idle</td><td>about 25</td></tr>
+    <tr><td>100 reads, one after another</td><td>about 25</td></tr>
+    <tr><td>100 transactions, left open</td><td>124</td></tr>
+  </tbody>
+</table>
+<p>An idle connection doesn't take a session, and a read gives its session back. A transaction keeps its session until it ends.</p>
+
+<h2>What you hold while you wait</h2>
+<p>Back to those two seconds. Your code is waiting for the payment provider and isn't using the database at all. But its transaction is open, so it keeps a session, and nobody else can change that order. We tried: the other request just waited.</p>
+<p>With one customer you won't notice. With a hundred paying at once, that's a hundred sessions doing nothing.</p>
+
+<aside>
+  <h2>The decision: where to wait</h2>
+  <p>Keep the wait outside the transaction. Save the order as "processing", call the provider, then save the result. That's two short writes, with nothing held in between. If the second save fails, the order still says "processing", so a later check can finish it.</p>
+  <p>And if you forget? By default, MongoDB cancels a transaction that stays open for more than a minute.</p>
+</aside>
