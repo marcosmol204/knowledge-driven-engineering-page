@@ -9,6 +9,7 @@ import re
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 YT="https://www.youtube.com/@KnowledgeDrivenEngineering"; IG="https://www.instagram.com/knowledge.driven.engineering/"
 GH="https://github.com/marcosmol204/knowledge-driven-engineering-page"; LABS=GH+"/tree/main/wiredtiger/labs"
+PL="https://www.youtube.com/playlist?list=PLb1sG4WuiRyQ"
 ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Crect x='7' y='7' width='18' height='11' rx='2' fill='%23ec6c03'/%3E%3Crect x='7' y='21' width='18' height='4' rx='2' fill='%23fff'/%3E%3C/svg%3E"
 CUR=' aria-current="page"'
 MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f1d1a"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#ec6c03"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>'
@@ -69,6 +70,9 @@ LESSONS=[("start","Start here","MongoDB crashed right after a save. Is the order
 ("journal","Journal","The commit returned success. Does it survive a crash?","","","")]
 READY=[l for l in LESSONS if os.path.exists(f"src/wiredtiger/{l[0]}.html")]
 def ready(id): return any(l[0]==id for l in READY)
+def link(l,base=""):
+    """Where a lesson opens: its page, or its video while there is no page, or nowhere yet."""
+    return f"{base}{l[0]}.html" if ready(l[0]) else f"https://youtu.be/{l[3]}" if l[3] else ""
 def row(n,l):
     id,name,q,v,t,lab=l
     k=f'<a href="{id}.html" aria-label="Read {name}">Read</a> ' if ready(id) else "<span></span> "
@@ -82,8 +86,9 @@ def row(n,l):
 num={l[0]:(i,l[1]) for i,l in enumerate(LESSONS)}
 def m(id,here,base):
     i,n=num[id]
-    if not ready(id): return f'      <span class="part {id}"><span class="n">{i}</span>{n}</span>'
-    return f'      <a class="part {id}" href="{base}{id}.html"{CUR if id==here else ""}><span class="n">{i}</span>{n}</a>'
+    to=link(LESSONS[i],base)
+    if not to: return f'      <span class="part {id}"><span class="n">{i}</span>{n}</span>'
+    return f'      <a class="part {id}" href="{to}"{CUR if id==here else ""}><span class="n">{i}</span>{n}</a>'
 j="\n".join
 def engine(here="",base="",css="wrap map"): return f'''<nav class="{css}" aria-label="Map of the engine">
     <div class="memory">
@@ -95,15 +100,15 @@ def engine(here="",base="",css="wrap map"): return f'''<nav class="{css}" aria-l
     </div>
   </nav>'''
 first=LESSONS[0][3]
-watch_first=f' <a href="https://youtu.be/{first}">Watch the first video</a>' if first else ""
+watch_first=f'<a class="button" href="https://youtu.be/{first}">Watch the first video</a>'
 page("index.html","Knowledge Driven Engineering: free courses on engineering internals",
 "Free courses on what happens underneath your code. Start with WiredTiger, the storage engine behind MongoDB: lessons to read and watch, and labs you can run.",f'''
   <div class="hero">
     <div class="wrap">
       <div>
         <h1>Code is cheap.<br>Decisions aren't.</h1>
-        <p class="lead">Free courses on what happens underneath your code, for backend and fullstack engineers. Read a lesson, then run its lab on your own machine.</p>
-        <div class="links"><a class="button" href="wiredtiger/connection.html">Read the first lesson</a> <a href="courses/">See all courses</a></div>
+        <p class="lead">Free courses on what happens underneath your code, for backend and fullstack engineers. Watch or read a lesson, then run its lab on your own machine.</p>
+        <div class="links">{watch_first} <a href="courses/">See all courses</a></div>
       </div>
       <div class="sim" data-step="0">
         <p class="sim-code"><code>await order.save()</code> <span>Confirmed</span></p>
@@ -140,7 +145,7 @@ page("index.html","Knowledge Driven Engineering: free courses on engineering int
     <div class="wrap">
       <h2 id="labs">Labs</h2>
       <p class="note">Don't take our word for it. Each lab is a short script that runs against a real MongoDB in Docker. <a href="wiredtiger/#labs">Set up the labs</a></p>
-      <div class="cards">
+      <div class="cards three">
         <article>
           <h3>Is the order lost after a crash?</h3>
           <pre tabindex="0" aria-label="The crash lab"><b>$ npm run 0</b>
@@ -152,10 +157,18 @@ mongod restarted, findById says: paid</pre>
         <article>
           <h3>How many connections reach the engine?</h3>
           <pre tabindex="0" aria-label="The connection lab"><b>$ npm run 1</b>
-              clients  WiredTiger opened
-One instance        3                  1
-Pools full        503                  1</pre>
+client connections: 503
+WiredTiger opened: 1</pre>
           <a href="{LABS}#1-the-connection">Connection lab on GitHub</a>
+        </article>
+        <article>
+          <h3>What does an open transaction keep?</h3>
+          <pre tabindex="0" aria-label="The session lab"><b>$ npm run 2</b>
+500 connections, idle
+WiredTiger sessions: 26
+100 transactions, left open
+WiredTiger sessions: 124</pre>
+          <a href="{LABS}#2-the-session">Session lab on GitHub</a>
         </article>
       </div>
     </div>
@@ -191,7 +204,7 @@ page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a
   <div class="wrap head">
     <h1>The Engine Behind MongoDB</h1>
     <p class="lead">A free course on WiredTiger, the storage engine inside MongoDB. Twelve core concepts, to read or to watch, with labs to check it yourself. No WiredTiger experience needed.</p>
-    <div class="links"><a class="button" href="connection.html">Read the first lesson</a>{watch_first} <a href="#labs">Run the first lab</a></div>
+    <div class="links">{watch_first} <a href="{PL}">Playlist on YouTube</a> <a href="#labs">Run the labs</a></div>
   </div>
 
   {engine()}
@@ -232,10 +245,19 @@ Five more, pools full      503                  1
 After 500 findById         514                  1</pre>
         <p class="links"><a href="{LABS}#1-the-connection">Connection lab on GitHub</a></p>
       </div>
+      <div class="full">
+        <h3>2. The session</h3>
+        <p>Idle connections take no session from the engine. A transaction keeps one until it ends.</p>
+        <pre tabindex="0" aria-label="Output of the session lab">                               clients  WiredTiger sessions
+500 connections, idle              503                   26
+100 findById, one by one           514                   26
+100 transactions, left open        519                  124</pre>
+        <p class="links"><a href="{LABS}#2-the-session">Session lab on GitHub</a></p>
+      </div>
     </div>
   </section>''',"../")
 
-names=" ".join(f'<li>{f"""<a href="../wiredtiger/{l[0]}.html">{l[1]}</a>""" if ready(l[0]) else l[1]}</li>' for l in LESSONS[1:])
+names=" ".join(f'<li>{f"""<a href="{link(l,"../wiredtiger/")}">{l[1]}</a>""" if link(l) else l[1]}</li>' for l in LESSONS[1:])
 page("courses/index.html","Courses | Knowledge Driven Engineering",
 "Every Knowledge Driven Engineering course: WiredTiger, the storage engine behind MongoDB, and MongoDB Internals, coming next.",f'''
   <div class="wrap head">
@@ -254,7 +276,7 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
         <h3>Core concepts</h3>
         <ol class="names">{names}</ol>
         <h3>Labs</h3>
-        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li></ul>
+        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li></ul>
       </div>
     </article>
     <article class="course">
@@ -281,7 +303,7 @@ for l in READY:
     if n and ready(LESSONS[n-1][0]): around.append(f'<a rel="prev" href="{LESSONS[n-1][0]}.html"><span>Previous lesson</span><b>{LESSONS[n-1][1]}</b></a>')
     if n+1<len(LESSONS):
         to=LESSONS[n+1]; inside=f"<b>{to[1]}</b>{to[2]}"
-        around.append(f'<a rel="next" href="{to[0]}.html"><span>Next lesson</span>{inside}</a>' if ready(to[0]) else f'<p><span>Next lesson, coming soon</span>{inside}</p>')
+        around.append(f'<a rel="next" href="{link(to)}"><span>Next lesson{"" if ready(to[0]) else ", on YouTube"}</span>{inside}</a>' if link(to) else f'<p><span>Next lesson, coming soon</span>{inside}</p>')
     page(f"wiredtiger/{id}.html",f"{name}: {q}" if n else f"{name}: The Engine Behind MongoDB",f"{q} {'Lesson '+str(n)+' of 12' if n else 'The first lesson'} in The Engine Behind MongoDB, a free course on WiredTiger.",f'''
   <article class="lesson">
     <header class="wrap">

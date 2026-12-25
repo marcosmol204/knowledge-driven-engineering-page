@@ -25,13 +25,13 @@
 <div class="wrap head">
     <h1>The Engine Behind MongoDB</h1>
     <p class="lead">A free course on WiredTiger, the storage engine inside MongoDB. Twelve core concepts, to read or to watch, with labs to check it yourself. No WiredTiger experience needed.</p>
-    <div class="links"><a class="button" href="connection.html">Read the first lesson</a> <a href="https://youtu.be/sF6qJaogKNo">Watch the first video</a> <a href="#labs">Run the first lab</a></div>
+    <div class="links"><a class="button" href="https://youtu.be/sF6qJaogKNo">Watch the first video</a> <a href="https://www.youtube.com/playlist?list=PLb1sG4WuiRyQ">Playlist on YouTube</a> <a href="#labs">Run the labs</a></div>
   </div>
 
   <nav class="wrap map" aria-label="Map of the engine">
     <div class="memory">
       <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
-      <span class="part session"><span class="n">2</span>Session</span>
+      <a class="part session" href="https://youtu.be/FPbZECKcmPI"><span class="n">2</span>Session</a>
       <span class="part cursor"><span class="n">3</span>Cursor</span>
       <span class="part btree"><span class="n">4</span>B-tree</span>
       <span class="part update-chains"><span class="n">5</span>Update chains</span>
@@ -147,6 +147,15 @@ One instance                 3                  1
 Five more, pools full      503                  1
 After 500 findById         514                  1</pre>
         <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#1-the-connection">Connection lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>2. The session</h3>
+        <p>Idle connections take no session from the engine. A transaction keeps one until it ends.</p>
+        <pre tabindex="0" aria-label="Output of the session lab">                               clients  WiredTiger sessions
+500 connections, idle              503                   26
+100 findById, one by one           514                   26
+100 transactions, left open        519                  124</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#2-the-session">Session lab on GitHub</a></p>
       </div>
     </div>
   </section>

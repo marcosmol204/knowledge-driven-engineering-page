@@ -26,8 +26,8 @@
     <div class="wrap">
       <div>
         <h1>Code is cheap.<br>Decisions aren't.</h1>
-        <p class="lead">Free courses on what happens underneath your code, for backend and fullstack engineers. Read a lesson, then run its lab on your own machine.</p>
-        <div class="links"><a class="button" href="wiredtiger/connection.html">Read the first lesson</a> <a href="courses/">See all courses</a></div>
+        <p class="lead">Free courses on what happens underneath your code, for backend and fullstack engineers. Watch or read a lesson, then run its lab on your own machine.</p>
+        <div class="links"><a class="button" href="https://youtu.be/sF6qJaogKNo">Watch the first video</a> <a href="courses/">See all courses</a></div>
       </div>
       <div class="sim" data-step="0">
         <p class="sim-code"><code>await order.save()</code> <span>Confirmed</span></p>
@@ -54,7 +54,7 @@
       <nav class="map" aria-label="Map of the engine">
     <div class="memory">
       <a class="part connection" href="wiredtiger/connection.html"><span class="n">1</span>Connection</a>
-      <span class="part session"><span class="n">2</span>Session</span>
+      <a class="part session" href="https://youtu.be/FPbZECKcmPI"><span class="n">2</span>Session</a>
       <span class="part cursor"><span class="n">3</span>Cursor</span>
       <span class="part btree"><span class="n">4</span>B-tree</span>
       <span class="part update-chains"><span class="n">5</span>Update chains</span>
@@ -82,7 +82,7 @@
     <div class="wrap">
       <h2 id="labs">Labs</h2>
       <p class="note">Don't take our word for it. Each lab is a short script that runs against a real MongoDB in Docker. <a href="wiredtiger/#labs">Set up the labs</a></p>
-      <div class="cards">
+      <div class="cards three">
         <article>
           <h3>Is the order lost after a crash?</h3>
           <pre tabindex="0" aria-label="The crash lab"><b>$ npm run 0</b>
@@ -94,10 +94,18 @@ mongod restarted, findById says: paid</pre>
         <article>
           <h3>How many connections reach the engine?</h3>
           <pre tabindex="0" aria-label="The connection lab"><b>$ npm run 1</b>
-              clients  WiredTiger opened
-One instance        3                  1
-Pools full        503                  1</pre>
+client connections: 503
+WiredTiger opened: 1</pre>
           <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#1-the-connection">Connection lab on GitHub</a>
+        </article>
+        <article>
+          <h3>What does an open transaction keep?</h3>
+          <pre tabindex="0" aria-label="The session lab"><b>$ npm run 2</b>
+500 connections, idle
+WiredTiger sessions: 26
+100 transactions, left open
+WiredTiger sessions: 124</pre>
+          <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#2-the-session">Session lab on GitHub</a>
         </article>
       </div>
     </div>
