@@ -1,0 +1,36 @@
+<p>Your shop has ten thousand orders. A report counts the pending ones, then the paid ones:</p>
+<pre>const pending = await Order.countDocuments({ status: "pending" })  // 9,970
+const paid = await Order.countDocuments({ status: "paid" })        // 4,106</pre>
+<p>The total is 14,076. There's no bug in the code, and nothing is wrong with the data. Between the two counts, about four thousand customers paid, and each of their orders was counted twice: as pending, and then as paid.</p>
+<p>The report looked at two different moments. How can it see just one, while the shop keeps moving?</p>
+
+<h2>A photo of the office</h2>
+<p>Remember, a session is a desk in a shared office, and at each desk one <b>transaction</b> runs at a time. When a transaction starts to read, WiredTiger takes a photo of the office: who is still working? That photo is the <b>snapshot</b>.</p>
+<p>If somebody had finished before the photo, you see their work. If they were still busy, or came later, you don't. Your orders aren't copied. A snapshot is only a short list of who was still busy.</p>
+
+<h2>Back to the notes</h2>
+<p>In the last lesson, a reader walked down the notes on an order and stopped at the first one it may see. The snapshot is what decides that. The newest note says paid, but whoever wrote it came after the photo: too new. The next one says pending, and it was finished before the photo, so the report stops there. Your own changes, you always see.</p>
+<p>We ran the same two counts inside one transaction, while customers kept paying:</p>
+<table>
+  <thead><tr><th scope="col">The report</th><th scope="col">Pending</th><th scope="col">Paid</th><th scope="col">Total</th></tr></thead>
+  <tbody>
+    <tr><td>Two counts, no transaction</td><td>9,970</td><td>4,106</td><td>14,076</td></tr>
+    <tr><td>Two counts, one snapshot</td><td>9,957</td><td>43</td><td>10,000</td></tr>
+  </tbody>
+</table>
+
+<h2>All or nothing</h2>
+<p>The photo also explains the writes. Say one transaction marks the order as paid, and takes the item out of stock. While it works, its notes are there, but nobody else may read them. Then it commits, and both notes count at the same moment. A new photo shows both changes. An older one shows neither.</p>
+<p>Careful with the word. In MongoDB, you start a transaction yourself. In WiredTiger, even a single update runs in one, though you never asked for it.</p>
+
+<h2>A moment you can ask for again</h2>
+<p>When a transaction ends, its photo is gone, and that's a problem for a long report. Outside a transaction it reads in batches, and each batch may get a new WiredTiger transaction, with a new photo.</p>
+<p>So on a replica set, MongoDB also puts a time on every write, a <b>timestamp</b>. A read with snapshot read concern asks for the same moment in every batch.</p>
+<p>That moment doesn't last forever, because the engine can't keep every old note. By default, MongoDB keeps about five minutes of history. In the lab we cut that to five seconds, read one batch, waited ten seconds, and asked for the next:</p>
+<pre>SnapshotTooOld</pre>
+
+<aside>
+  <h2>The decision: one moment, and for how long?</h2>
+  <p>For your next report, ask two questions. Does it need one single moment? And can it finish in time?</p>
+  <p>If a small difference doesn't matter, use normal reads, which have no such limit. If the numbers must agree, use a snapshot. In a MongoDB transaction you have one minute by default, and with a snapshot read outside one, about five. If that's too short, make the report faster first: add an index, or read less data.</p>
+</aside>

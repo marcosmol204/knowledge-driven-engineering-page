@@ -67,9 +67,9 @@ LESSONS=[("start","Start here","MongoDB crashed right after a save. Is the order
 ("cursor","Cursor","Your loop died with CursorNotFound. Who lost your place?","T_1XLhxOB9U","3:23","#3-the-cursor"),
 ("btree","B-tree","Why is findById fast, and another find slow?","sLC2jfIKc9I","3:22","#4-the-b-tree"),
 ("update-chains","Update chains","Why does one counter cause 40,000 write conflicts?","kTdNMhDOiCc","3:31","#5-the-update-chain"),
-("transactions","Transactions","Why does MongoDB say “snapshot too old”?","","",""),
-("cache","Cache","Why do inserts wait on disk when they only change memory?","","",""),
-("blocks","Blocks","You deleted half the documents. Where did the disk space go?","","",""),
+("transactions","Transactions","Why does a report count 14,076 orders when you have 10,000?","bMdQRtVVDb8","3:46","#6-the-transaction"),
+("cache","Cache","Why does a change in memory wait for the disk?","ieX3f30x1h8","3:21","#7-the-cache"),
+("blocks","Blocks","You deleted half the orders. Why is the file the same size?","EfnLypH-0y0","3:12","#8-the-blocks"),
 ("reconciliation","Reconciliation","Why does MongoDB write a deleted document to disk again?","","",""),
 ("history-store","History store","Where does MongoDB keep the older versions?","","",""),
 ("checkpoints","Checkpoints","How do the files on disk come to agree with each other?","","",""),
@@ -138,7 +138,7 @@ page("index.html","Knowledge Driven Engineering: free courses on engineering int
           {WT}
           <h3><a href="wiredtiger/">The Engine Behind MongoDB</a></h3>
           <p>WiredTiger is the storage engine inside MongoDB. Learn its twelve parts one at a time, and see why your database behaves the way it does.</p>
-          <p class="state"><span class="tag">The first 6 lessons are out, each with a video and a lab</span></p>
+          <p class="state"><span class="tag">The first 9 lessons are out, each with a video and a lab</span></p>
           <a class="button" href="wiredtiger/">Open the course</a>
         </div>
       </article>
@@ -229,7 +229,7 @@ page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a
 
   <section class="wrap" aria-labelledby="lessons">
     <h2 id="lessons">Lessons</h2>
-    <p class="note">Take them in order: each one builds on the ones before it. The first six are ready to read and to watch, each with its lab. The others arrive one by one.</p>
+    <p class="note">Take them in order: each one builds on the ones before it. The first nine are ready to read and to watch, each with its lab. The others arrive one by one.</p>
     <ol class="lessons">
 {j(row(n,l) for n,l in enumerate(LESSONS))}
     </ol>
@@ -298,6 +298,28 @@ the same, with an index   orders read:       1   pages from disk:    4</pre>
 100 counters  payments counted: 20,000   write conflicts:  1,098</pre>
         <p class="links"><a href="{LABS}#5-the-update-chain">Update chain lab on GitHub</a></p>
       </div>
+      <div class="full">
+        <h3>6. The transaction</h3>
+        <p>A report counts more orders than the shop has. Then one snapshot makes the numbers agree, until it gets too old.</p>
+        <pre tabindex="0" aria-label="Output of the Transaction lab">Two counts, no transaction:  pending 9,970 + paid 4,106 = 14,076
+Two counts, one snapshot:    pending 9,957 + paid    43 = 10,000</pre>
+        <p class="links"><a href="{LABS}#6-the-transaction">Transaction lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>7. The cache</h3>
+        <p>The same 2,000 writes a second on a slow disk and on a fast one. On the slow one, the requests end up writing pages themselves.</p>
+        <pre tabindex="0" aria-label="Output of the Cache lab">35 to 40 seconds in    half of the writes took under   pages written by requests
+a slow disk                                 142.8 ms                       1,872
+a fast disk                                   0.6 ms                           0</pre>
+        <p class="links"><a href="{LABS}#7-the-cache">Cache lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>8. The blocks</h3>
+        <p>Half of the orders are deleted, and the file keeps its size. Then compact gives the space back.</p>
+        <pre tabindex="0" aria-label="Output of the Block lab">saved                    file: 275.1 MB   free inside it:   0.0 MB
+deleted the older half   file: 275.1 MB   free inside it: 137.4 MB</pre>
+        <p class="links"><a href="{LABS}#8-the-blocks">Block lab on GitHub</a></p>
+      </div>
     </div>
   </section>''',"../",course="wiredtiger")
 
@@ -313,7 +335,7 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
       <div>
         {WT}
         <h2><a href="../wiredtiger/">The Engine Behind MongoDB</a></h2>
-        <p class="state"><span class="tag">The first 6 lessons are out, each with a video and a lab</span></p>
+        <p class="state"><span class="tag">The first 9 lessons are out, each with a video and a lab</span></p>
         <p class="note">WiredTiger, the storage engine inside MongoDB: how it takes a write, keeps it in memory, and gets it safely to disk.</p>
         <a class="button" href="../wiredtiger/">Open the course</a>
       </div>
@@ -321,7 +343,7 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
         <h3>Core concepts</h3>
         <ol class="names">{names}</ol>
         <h3>Labs</h3>
-        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li> <li><a href="{LABS}#3-the-cursor">The cursor</a></li> <li><a href="{LABS}#4-the-b-tree">The B-tree</a></li> <li><a href="{LABS}#5-the-update-chain">The update chain</a></li></ul>
+        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li> <li><a href="{LABS}#3-the-cursor">The cursor</a></li> <li><a href="{LABS}#4-the-b-tree">The B-tree</a></li> <li><a href="{LABS}#5-the-update-chain">The update chain</a></li> <li><a href="{LABS}#6-the-transaction">The transaction</a></li> <li><a href="{LABS}#7-the-cache">The cache</a></li> <li><a href="{LABS}#8-the-blocks">The blocks</a></li></ul>
       </div>
     </article>
     <article class="course mongodb">

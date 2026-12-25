@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocks: You deleted half the orders. Why is the file the same size?</title>
+<meta name="description" content="You deleted half the orders. Why is the file the same size? Lesson 8 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:title" content="Blocks: You deleted half the orders. Why is the file the same size?">
+<meta property="og:description" content="You deleted half the orders. Why is the file the same size? Lesson 8 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "66fa91776c9a4cda9019a39ac35532bd"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="wiredtiger">
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+    <a class="icon" href="https://www.instagram.com/knowledge.driven.engineering/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+  </nav>
+</header>
+<main>
+<article class="lesson">
+    <div class="cover"></div>
+    <header class="wrap">
+      <svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#fff"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>
+      <p><a href="./">The Engine Behind MongoDB</a>, lesson 8 of 12</p>
+      <h1>Blocks</h1>
+      <p class="lead">You deleted half the orders. Why is the file the same size?</p>
+      <div class="links"><a class="button" href="https://youtu.be/EfnLypH-0y0">Watch the video (3:12)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#8-the-blocks">Run the lab</a> <span>3 minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+          <li><a href="#part-1">A parking lot</a></li>
+          <li><a href="#part-2">Never in the same place</a></li>
+          <li><a href="#part-3">Which space is free?</a></li>
+          <li><a href="#part-4">The space is inside</a></li>
+          <li><a href="#part-5">The decision: leave it, or compact?</a></li>
+        </ol>
+      </nav>
+      <div class="prose">
+<p>The disk is filling up, so you delete the old orders, half of the collection:</p>
+<pre>await Order.deleteMany({ createdAt: { $lt: lastYear } })</pre>
+<p>Before, the file had 275 MB. After, it has 275 MB. The orders are really gone, and your queries don't find them anymore. So where did the space go?</p>
+
+<h2 id="part-1">A parking lot</h2>
+<p>In the last lesson, a changed page had to be written to disk before it could leave the cache. This is the place it goes to.</p>
+<p>Think of a parking lot, with numbered spaces in one long row. That's your data file, and each space is four kilobytes. When WiredTiger writes a page, it parks it there. A small page takes one space, and a bigger one takes several in a row, like a truck. That's a <b>block</b>: one page, written to disk.</p>
+
+<h2 id="part-2">Never in the same place</h2>
+<p>Now you change an order, and its page has to be written again. You'd expect it to go back to its old space. It doesn't. WiredTiger never writes over the old block, and the new version parks somewhere else.</p>
+<p>Imagine the server crashes in the middle of that write. If the old block was gone too, your data would be lost. So the old block stays until the next checkpoint is complete, the saved state a crash goes back to. After that, nobody needs it, and its spaces are free.</p>
+
+<h2 id="part-3">Which space is free?</h2>
+<p>Free spaces in a row are called an <b>extent</b>, and WiredTiger remembers every free extent in the file. When a new block arrives, it looks for the smallest one that is big enough. Only if nothing fits, the file grows at the end.</p>
+<p>A file can only get shorter at the end, too. As long as one block is parked there, free space in front of it doesn't help.</p>
+<figure>
+  <ol class="cells"><li class="hot">Data</li><li>Free</li><li class="hot">Data</li><li>Free</li><li class="hot">Data</li></ol>
+  <figcaption>Plenty of free space, and nothing to cut: the last block is still in use.</figcaption>
+</figure>
+
+<h2 id="part-4">The space is inside</h2>
+<p>So the space never left the file. In the lab, half of it was free after the delete. Then we saved as many new orders as we had at the start:</p>
+<table>
+  <thead><tr><th scope="col">250,000 orders of about 1 KB</th><th scope="col">The file</th></tr></thead>
+  <tbody>
+    <tr><td>Saved</td><td>275 MB</td></tr>
+    <tr><td>Deleted half</td><td>275 MB, with 137 MB free inside</td></tr>
+    <tr><td>Saved 250,000 more</td><td>420 MB</td></tr>
+  </tbody>
+</table>
+<p>That's another 275 MB of data, but the file grew by only about 145. The rest went into the free spaces. Only this collection can use them, though: every collection has its own file, and so does every index.</p>
+
+<aside>
+  <h2 id="part-5">The decision: leave it, or compact?</h2>
+  <p>Before you do anything, ask one question. Will this collection grow again?</p>
+  <p>If it will, leave it: the new orders will park in the free spaces. <code>db.orders.stats().freeStorageSize</code> says how much there is. If it won't, and you need the disk for something else, run <code>compact</code>. It moves blocks from the end into free spaces near the front, so the end can be cut off. In the lab, we deleted half again, and compact took the file from 420 MB to 208 MB. But it only does its best, and doesn't promise a size.</p>
+</aside>
+        <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where" aria-labelledby="where">
+    <h2 id="where">Where you are</h2>
+    <nav class="map" aria-label="Map of the engine">
+    <div class="memory">
+      <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
+      <a class="part session" href="session.html"><span class="n">2</span>Session</a>
+      <a class="part cursor" href="cursor.html"><span class="n">3</span>Cursor</a>
+      <a class="part btree" href="btree.html"><span class="n">4</span>B-tree</a>
+      <a class="part update-chains" href="update-chains.html"><span class="n">5</span>Update chains</a>
+      <a class="part transactions" href="transactions.html"><span class="n">6</span>Transactions</a>
+      <a class="part cache" href="cache.html"><span class="n">7</span>Cache</a>
+      <span class="part reconciliation"><span class="n">9</span>Reconciliation</span>
+      <span class="part checkpoints"><span class="n">11</span>Checkpoints</span>
+    </div>
+    <div class="disk">
+      <p>On disk</p>
+      <a class="part blocks" href="blocks.html" aria-current="page"><span class="n">8</span>Blocks</a>
+      <span class="part history-store"><span class="n">10</span>History store</span>
+      <span class="part journal"><span class="n">12</span>Journal</span>
+    </div>
+  </nav>
+    <nav class="around" aria-label="Lessons">
+      <a rel="prev" href="cache.html"><span>Previous lesson</span><b>Cache</b></a> <p><span>Next lesson, coming soon</span><b>Reconciliation</b>Why does MongoDB write a deleted document to disk again?</p>
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cache: Why does a change in memory wait for the disk?</title>
+<meta name="description" content="Why does a change in memory wait for the disk? Lesson 7 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:title" content="Cache: Why does a change in memory wait for the disk?">
+<meta property="og:description" content="Why does a change in memory wait for the disk? Lesson 7 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "66fa91776c9a4cda9019a39ac35532bd"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="wiredtiger">
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+    <a class="icon" href="https://www.instagram.com/knowledge.driven.engineering/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+  </nav>
+</header>
+<main>
+<article class="lesson">
+    <div class="cover"></div>
+    <header class="wrap">
+      <svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#fff"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>
+      <p><a href="./">The Engine Behind MongoDB</a>, lesson 7 of 12</p>
+      <h1>Cache</h1>
+      <p class="lead">Why does a change in memory wait for the disk?</p>
+      <div class="links"><a class="button" href="https://youtu.be/ieX3f30x1h8">Watch the video (3:21)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#7-the-cache">Run the lab</a> <span>3 minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+          <li><a href="#part-1">A kitchen with room for so many plates</a></li>
+          <li><a href="#part-2">Clean and dirty</a></li>
+          <li><a href="#part-3">Two lines</a></li>
+          <li><a href="#part-4">Watch it happen</a></li>
+          <li><a href="#part-5">The decision: more memory, or a faster disk?</a></li>
+        </ol>
+      </nav>
+      <div class="prose">
+<p>It's the biggest sale of the year. Your shop saves two thousand changes every second, all of them like this one:</p>
+<pre>await Order.updateOne({ _id }, { status: "paid", customer })</pre>
+<p>Each one takes less than a millisecond. Twenty seconds later, the same change takes more than a hundred. Same code, same traffic. And a change only touches a page in memory. So what is it waiting for?</p>
+
+<h2 id="part-1">A kitchen with room for so many plates</h2>
+<p>In the last lesson, everybody was working on the same pages, in one shared place in memory. That place is the <b>cache</b>. It has a fixed size: by default, MongoDB takes half of the server's memory above one gigabyte, and at least 256 MB. With 16 GB, that's 7.5 GB.</p>
+<p>Think of a kitchen, with room for so many plates. The plates are your pages, and the shelf in the next room is the disk. When you need a page that isn't here, somebody brings it from the shelf. If the kitchen is full, another plate has to leave first.</p>
+
+<h2 id="part-2">Clean and dirty</h2>
+<p>A <b>clean</b> plate is easy. You only read that page, so the disk still has the same copy, and it can just go.</p>
+<p>A <b>dirty</b> plate is different. Somebody changed that page, and the data file doesn't have the change yet. So it has to be washed first, which in WiredTiger means written to disk. Even the smallest change makes the whole page dirty. Making room like this is called <b>eviction</b>.</p>
+
+<h2 id="part-3">Two lines</h2>
+<p>Normally you never notice it. WiredTiger has threads that write pages in the background, like dishwashers. They start when about 5% of the cache is dirty, and they work while you keep working.</p>
+<p>If plates get dirty faster than they can wash them, the pile grows. At 20% there's a second line, and from there your own requests have to help. Before they go on with their work, they write pages too. So your small change in memory is now waiting for a page to reach the disk.</p>
+
+<h2 id="part-4">Watch it happen</h2>
+<p>We sent two thousand changes a second to a server with half a gigabyte of cache, first with its disk limited to 30 MB a second, then with a fast disk:</p>
+<table>
+  <thead><tr><th scope="col">Seconds</th><th scope="col">Slow disk</th><th scope="col">Pages by requests</th><th scope="col">Fast disk</th></tr></thead>
+  <tbody>
+    <tr><td>0 to 5</td><td>0.6 ms</td><td>0</td><td>0.6 ms</td></tr>
+    <tr><td>10 to 15</td><td>15.0 ms</td><td>351</td><td>0.6 ms</td></tr>
+    <tr><td>20 to 25</td><td>137.6 ms</td><td>1,568</td><td>0.6 ms</td></tr>
+    <tr><td>35 to 40</td><td>142.8 ms</td><td>1,872</td><td>0.6 ms</td></tr>
+  </tbody>
+</table>
+<p>The times are medians: half of the changes took less. The third column is the pages that the requests had to write themselves on the slow disk.</p>
+<p>On the slow disk, the dirty pages reached 20% in less than ten seconds and stayed around there. The numbers move a lot between runs. In one of our three, the fast disk touched 20% too, for about ten seconds, and then caught up.</p>
+
+<aside>
+  <h2 id="part-5">The decision: more memory, or a faster disk?</h2>
+  <p>Look at the cache before you buy anything. In <code>db.serverStatus().wiredTiger.cache</code>, compare "tracked dirty bytes in the cache" with "maximum bytes configured".</p>
+  <p>If the dirty part is close to 20%, the disk can't keep up, and more memory may only buy you time. Write less, with fewer indexes, or get a faster disk. If the cache is full of clean pages, and the same ones come back from disk again and again, your kitchen is too small, and more memory helps.</p>
+</aside>
+        <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where" aria-labelledby="where">
+    <h2 id="where">Where you are</h2>
+    <nav class="map" aria-label="Map of the engine">
+    <div class="memory">
+      <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
+      <a class="part session" href="session.html"><span class="n">2</span>Session</a>
+      <a class="part cursor" href="cursor.html"><span class="n">3</span>Cursor</a>
+      <a class="part btree" href="btree.html"><span class="n">4</span>B-tree</a>
+      <a class="part update-chains" href="update-chains.html"><span class="n">5</span>Update chains</a>
+      <a class="part transactions" href="transactions.html"><span class="n">6</span>Transactions</a>
+      <a class="part cache" href="cache.html" aria-current="page"><span class="n">7</span>Cache</a>
+      <span class="part reconciliation"><span class="n">9</span>Reconciliation</span>
+      <span class="part checkpoints"><span class="n">11</span>Checkpoints</span>
+    </div>
+    <div class="disk">
+      <p>On disk</p>
+      <a class="part blocks" href="blocks.html"><span class="n">8</span>Blocks</a>
+      <span class="part history-store"><span class="n">10</span>History store</span>
+      <span class="part journal"><span class="n">12</span>Journal</span>
+    </div>
+  </nav>
+    <nav class="around" aria-label="Lessons">
+      <a rel="prev" href="transactions.html"><span>Previous lesson</span><b>Transactions</b></a> <a rel="next" href="blocks.html"><span>Next lesson</span><b>Blocks</b>You deleted half the orders. Why is the file the same size?</a>
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>

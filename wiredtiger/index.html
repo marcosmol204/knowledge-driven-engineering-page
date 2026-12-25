@@ -38,14 +38,14 @@
       <a class="part cursor" href="cursor.html"><span class="n">3</span>Cursor</a>
       <a class="part btree" href="btree.html"><span class="n">4</span>B-tree</a>
       <a class="part update-chains" href="update-chains.html"><span class="n">5</span>Update chains</a>
-      <span class="part transactions"><span class="n">6</span>Transactions</span>
-      <span class="part cache"><span class="n">7</span>Cache</span>
+      <a class="part transactions" href="transactions.html"><span class="n">6</span>Transactions</a>
+      <a class="part cache" href="cache.html"><span class="n">7</span>Cache</a>
       <span class="part reconciliation"><span class="n">9</span>Reconciliation</span>
       <span class="part checkpoints"><span class="n">11</span>Checkpoints</span>
     </div>
     <div class="disk">
       <p>On disk</p>
-      <span class="part blocks"><span class="n">8</span>Blocks</span>
+      <a class="part blocks" href="blocks.html"><span class="n">8</span>Blocks</a>
       <span class="part history-store"><span class="n">10</span>History store</span>
       <span class="part journal"><span class="n">12</span>Journal</span>
     </div>
@@ -53,7 +53,7 @@
 
   <section class="wrap" aria-labelledby="lessons">
     <h2 id="lessons">Lessons</h2>
-    <p class="note">Take them in order: each one builds on the ones before it. The first six are ready to read and to watch, each with its lab. The others arrive one by one.</p>
+    <p class="note">Take them in order: each one builds on the ones before it. The first nine are ready to read and to watch, each with its lab. The others arrive one by one.</p>
     <ol class="lessons">
       <li id="start">
         <span class="n"></span>
@@ -87,18 +87,18 @@
       </li>
       <li id="transactions">
         <span class="n">6</span>
-        <div><h3>Transactions</h3><p>Why does MongoDB say “snapshot too old”?</p></div>
-        <div class="links"><span></span> <span>Video coming</span></div>
+        <div><h3>Transactions</h3><p>Why does a report count 14,076 orders when you have 10,000?</p></div>
+        <div class="links"><a href="transactions.html" aria-label="Read Transactions">Read</a> <a href="https://youtu.be/bMdQRtVVDb8" aria-label="Watch Transactions, 3:46">Watch (3:46)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#6-the-transaction" aria-label="Transactions lab">Lab</a></div>
       </li>
       <li id="cache">
         <span class="n">7</span>
-        <div><h3>Cache</h3><p>Why do inserts wait on disk when they only change memory?</p></div>
-        <div class="links"><span></span> <span>Video coming</span></div>
+        <div><h3>Cache</h3><p>Why does a change in memory wait for the disk?</p></div>
+        <div class="links"><a href="cache.html" aria-label="Read Cache">Read</a> <a href="https://youtu.be/ieX3f30x1h8" aria-label="Watch Cache, 3:21">Watch (3:21)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#7-the-cache" aria-label="Cache lab">Lab</a></div>
       </li>
       <li id="blocks">
         <span class="n">8</span>
-        <div><h3>Blocks</h3><p>You deleted half the documents. Where did the disk space go?</p></div>
-        <div class="links"><span></span> <span>Video coming</span></div>
+        <div><h3>Blocks</h3><p>You deleted half the orders. Why is the file the same size?</p></div>
+        <div class="links"><a href="blocks.html" aria-label="Read Blocks">Read</a> <a href="https://youtu.be/EfnLypH-0y0" aria-label="Watch Blocks, 3:12">Watch (3:12)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#8-the-blocks" aria-label="Blocks lab">Lab</a></div>
       </li>
       <li id="reconciliation">
         <span class="n">9</span>
@@ -185,6 +185,28 @@ the same, with an index   orders read:       1   pages from disk:    4</pre>
 1 counter     payments counted: 20,000   write conflicts: 40,861
 100 counters  payments counted: 20,000   write conflicts:  1,098</pre>
         <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#5-the-update-chain">Update chain lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>6. The transaction</h3>
+        <p>A report counts more orders than the shop has. Then one snapshot makes the numbers agree, until it gets too old.</p>
+        <pre tabindex="0" aria-label="Output of the Transaction lab">Two counts, no transaction:  pending 9,970 + paid 4,106 = 14,076
+Two counts, one snapshot:    pending 9,957 + paid    43 = 10,000</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#6-the-transaction">Transaction lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>7. The cache</h3>
+        <p>The same 2,000 writes a second on a slow disk and on a fast one. On the slow one, the requests end up writing pages themselves.</p>
+        <pre tabindex="0" aria-label="Output of the Cache lab">35 to 40 seconds in    half of the writes took under   pages written by requests
+a slow disk                                 142.8 ms                       1,872
+a fast disk                                   0.6 ms                           0</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#7-the-cache">Cache lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>8. The blocks</h3>
+        <p>Half of the orders are deleted, and the file keeps its size. Then compact gives the space back.</p>
+        <pre tabindex="0" aria-label="Output of the Block lab">saved                    file: 275.1 MB   free inside it:   0.0 MB
+deleted the older half   file: 275.1 MB   free inside it: 137.4 MB</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#8-the-blocks">Block lab on GitHub</a></p>
       </div>
     </div>
   </section>

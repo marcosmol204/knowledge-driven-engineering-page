@@ -1,0 +1,35 @@
+<p>It's the biggest sale of the year. Your shop saves two thousand changes every second, all of them like this one:</p>
+<pre>await Order.updateOne({ _id }, { status: "paid", customer })</pre>
+<p>Each one takes less than a millisecond. Twenty seconds later, the same change takes more than a hundred. Same code, same traffic. And a change only touches a page in memory. So what is it waiting for?</p>
+
+<h2>A kitchen with room for so many plates</h2>
+<p>In the last lesson, everybody was working on the same pages, in one shared place in memory. That place is the <b>cache</b>. It has a fixed size: by default, MongoDB takes half of the server's memory above one gigabyte, and at least 256 MB. With 16 GB, that's 7.5 GB.</p>
+<p>Think of a kitchen, with room for so many plates. The plates are your pages, and the shelf in the next room is the disk. When you need a page that isn't here, somebody brings it from the shelf. If the kitchen is full, another plate has to leave first.</p>
+
+<h2>Clean and dirty</h2>
+<p>A <b>clean</b> plate is easy. You only read that page, so the disk still has the same copy, and it can just go.</p>
+<p>A <b>dirty</b> plate is different. Somebody changed that page, and the data file doesn't have the change yet. So it has to be washed first, which in WiredTiger means written to disk. Even the smallest change makes the whole page dirty. Making room like this is called <b>eviction</b>.</p>
+
+<h2>Two lines</h2>
+<p>Normally you never notice it. WiredTiger has threads that write pages in the background, like dishwashers. They start when about 5% of the cache is dirty, and they work while you keep working.</p>
+<p>If plates get dirty faster than they can wash them, the pile grows. At 20% there's a second line, and from there your own requests have to help. Before they go on with their work, they write pages too. So your small change in memory is now waiting for a page to reach the disk.</p>
+
+<h2>Watch it happen</h2>
+<p>We sent two thousand changes a second to a server with half a gigabyte of cache, first with its disk limited to 30 MB a second, then with a fast disk:</p>
+<table>
+  <thead><tr><th scope="col">Seconds</th><th scope="col">Slow disk</th><th scope="col">Pages by requests</th><th scope="col">Fast disk</th></tr></thead>
+  <tbody>
+    <tr><td>0 to 5</td><td>0.6 ms</td><td>0</td><td>0.6 ms</td></tr>
+    <tr><td>10 to 15</td><td>15.0 ms</td><td>351</td><td>0.6 ms</td></tr>
+    <tr><td>20 to 25</td><td>137.6 ms</td><td>1,568</td><td>0.6 ms</td></tr>
+    <tr><td>35 to 40</td><td>142.8 ms</td><td>1,872</td><td>0.6 ms</td></tr>
+  </tbody>
+</table>
+<p>The times are medians: half of the changes took less. The third column is the pages that the requests had to write themselves on the slow disk.</p>
+<p>On the slow disk, the dirty pages reached 20% in less than ten seconds and stayed around there. The numbers move a lot between runs. In one of our three, the fast disk touched 20% too, for about ten seconds, and then caught up.</p>
+
+<aside>
+  <h2>The decision: more memory, or a faster disk?</h2>
+  <p>Look at the cache before you buy anything. In <code>db.serverStatus().wiredTiger.cache</code>, compare "tracked dirty bytes in the cache" with "maximum bytes configured".</p>
+  <p>If the dirty part is close to 20%, the disk can't keep up, and more memory may only buy you time. Write less, with fewer indexes, or get a faster disk. If the cache is full of clean pages, and the same ones come back from disk again and again, your kitchen is too small, and more memory helps.</p>
+</aside>

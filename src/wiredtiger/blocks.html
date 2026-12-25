@@ -1,0 +1,37 @@
+<p>The disk is filling up, so you delete the old orders, half of the collection:</p>
+<pre>await Order.deleteMany({ createdAt: { $lt: lastYear } })</pre>
+<p>Before, the file had 275 MB. After, it has 275 MB. The orders are really gone, and your queries don't find them anymore. So where did the space go?</p>
+
+<h2>A parking lot</h2>
+<p>In the last lesson, a changed page had to be written to disk before it could leave the cache. This is the place it goes to.</p>
+<p>Think of a parking lot, with numbered spaces in one long row. That's your data file, and each space is four kilobytes. When WiredTiger writes a page, it parks it there. A small page takes one space, and a bigger one takes several in a row, like a truck. That's a <b>block</b>: one page, written to disk.</p>
+
+<h2>Never in the same place</h2>
+<p>Now you change an order, and its page has to be written again. You'd expect it to go back to its old space. It doesn't. WiredTiger never writes over the old block, and the new version parks somewhere else.</p>
+<p>Imagine the server crashes in the middle of that write. If the old block was gone too, your data would be lost. So the old block stays until the next checkpoint is complete, the saved state a crash goes back to. After that, nobody needs it, and its spaces are free.</p>
+
+<h2>Which space is free?</h2>
+<p>Free spaces in a row are called an <b>extent</b>, and WiredTiger remembers every free extent in the file. When a new block arrives, it looks for the smallest one that is big enough. Only if nothing fits, the file grows at the end.</p>
+<p>A file can only get shorter at the end, too. As long as one block is parked there, free space in front of it doesn't help.</p>
+<figure>
+  <ol class="cells"><li class="hot">Data</li><li>Free</li><li class="hot">Data</li><li>Free</li><li class="hot">Data</li></ol>
+  <figcaption>Plenty of free space, and nothing to cut: the last block is still in use.</figcaption>
+</figure>
+
+<h2>The space is inside</h2>
+<p>So the space never left the file. In the lab, half of it was free after the delete. Then we saved as many new orders as we had at the start:</p>
+<table>
+  <thead><tr><th scope="col">250,000 orders of about 1 KB</th><th scope="col">The file</th></tr></thead>
+  <tbody>
+    <tr><td>Saved</td><td>275 MB</td></tr>
+    <tr><td>Deleted half</td><td>275 MB, with 137 MB free inside</td></tr>
+    <tr><td>Saved 250,000 more</td><td>420 MB</td></tr>
+  </tbody>
+</table>
+<p>That's another 275 MB of data, but the file grew by only about 145. The rest went into the free spaces. Only this collection can use them, though: every collection has its own file, and so does every index.</p>
+
+<aside>
+  <h2>The decision: leave it, or compact?</h2>
+  <p>Before you do anything, ask one question. Will this collection grow again?</p>
+  <p>If it will, leave it: the new orders will park in the free spaces. <code>db.orders.stats().freeStorageSize</code> says how much there is. If it won't, and you need the disk for something else, run <code>compact</code>. It moves blocks from the end into free spaces near the front, so the end can be cut off. In the lab, we deleted half again, and compact took the file from 420 MB to 208 MB. But it only does its best, and doesn't promise a size.</p>
+</aside>

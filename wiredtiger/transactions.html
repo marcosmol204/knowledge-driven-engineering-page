@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions: Why does a report count 14,076 orders when you have 10,000?</title>
+<meta name="description" content="Why does a report count 14,076 orders when you have 10,000? Lesson 6 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:title" content="Transactions: Why does a report count 14,076 orders when you have 10,000?">
+<meta property="og:description" content="Why does a report count 14,076 orders when you have 10,000? Lesson 6 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "66fa91776c9a4cda9019a39ac35532bd"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="wiredtiger">
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+    <a class="icon" href="https://www.instagram.com/knowledge.driven.engineering/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+  </nav>
+</header>
+<main>
+<article class="lesson">
+    <div class="cover"></div>
+    <header class="wrap">
+      <svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#fff"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>
+      <p><a href="./">The Engine Behind MongoDB</a>, lesson 6 of 12</p>
+      <h1>Transactions</h1>
+      <p class="lead">Why does a report count 14,076 orders when you have 10,000?</p>
+      <div class="links"><a class="button" href="https://youtu.be/bMdQRtVVDb8">Watch the video (3:46)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#6-the-transaction">Run the lab</a> <span>3 minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+          <li><a href="#part-1">A photo of the office</a></li>
+          <li><a href="#part-2">Back to the notes</a></li>
+          <li><a href="#part-3">All or nothing</a></li>
+          <li><a href="#part-4">A moment you can ask for again</a></li>
+          <li><a href="#part-5">The decision: one moment, and for how long?</a></li>
+        </ol>
+      </nav>
+      <div class="prose">
+<p>Your shop has ten thousand orders. A report counts the pending ones, then the paid ones:</p>
+<pre>const pending = await Order.countDocuments({ status: "pending" })  // 9,970
+const paid = await Order.countDocuments({ status: "paid" })        // 4,106</pre>
+<p>The total is 14,076. There's no bug in the code, and nothing is wrong with the data. Between the two counts, about four thousand customers paid, and each of their orders was counted twice: as pending, and then as paid.</p>
+<p>The report looked at two different moments. How can it see just one, while the shop keeps moving?</p>
+
+<h2 id="part-1">A photo of the office</h2>
+<p>Remember, a session is a desk in a shared office, and at each desk one <b>transaction</b> runs at a time. When a transaction starts to read, WiredTiger takes a photo of the office: who is still working? That photo is the <b>snapshot</b>.</p>
+<p>If somebody had finished before the photo, you see their work. If they were still busy, or came later, you don't. Your orders aren't copied. A snapshot is only a short list of who was still busy.</p>
+
+<h2 id="part-2">Back to the notes</h2>
+<p>In the last lesson, a reader walked down the notes on an order and stopped at the first one it may see. The snapshot is what decides that. The newest note says paid, but whoever wrote it came after the photo: too new. The next one says pending, and it was finished before the photo, so the report stops there. Your own changes, you always see.</p>
+<p>We ran the same two counts inside one transaction, while customers kept paying:</p>
+<table>
+  <thead><tr><th scope="col">The report</th><th scope="col">Pending</th><th scope="col">Paid</th><th scope="col">Total</th></tr></thead>
+  <tbody>
+    <tr><td>Two counts, no transaction</td><td>9,970</td><td>4,106</td><td>14,076</td></tr>
+    <tr><td>Two counts, one snapshot</td><td>9,957</td><td>43</td><td>10,000</td></tr>
+  </tbody>
+</table>
+
+<h2 id="part-3">All or nothing</h2>
+<p>The photo also explains the writes. Say one transaction marks the order as paid, and takes the item out of stock. While it works, its notes are there, but nobody else may read them. Then it commits, and both notes count at the same moment. A new photo shows both changes. An older one shows neither.</p>
+<p>Careful with the word. In MongoDB, you start a transaction yourself. In WiredTiger, even a single update runs in one, though you never asked for it.</p>
+
+<h2 id="part-4">A moment you can ask for again</h2>
+<p>When a transaction ends, its photo is gone, and that's a problem for a long report. Outside a transaction it reads in batches, and each batch may get a new WiredTiger transaction, with a new photo.</p>
+<p>So on a replica set, MongoDB also puts a time on every write, a <b>timestamp</b>. A read with snapshot read concern asks for the same moment in every batch.</p>
+<p>That moment doesn't last forever, because the engine can't keep every old note. By default, MongoDB keeps about five minutes of history. In the lab we cut that to five seconds, read one batch, waited ten seconds, and asked for the next:</p>
+<pre>SnapshotTooOld</pre>
+
+<aside>
+  <h2 id="part-5">The decision: one moment, and for how long?</h2>
+  <p>For your next report, ask two questions. Does it need one single moment? And can it finish in time?</p>
+  <p>If a small difference doesn't matter, use normal reads, which have no such limit. If the numbers must agree, use a snapshot. In a MongoDB transaction you have one minute by default, and with a snapshot read outside one, about five. If that's too short, make the report faster first: add an index, or read less data.</p>
+</aside>
+        <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where" aria-labelledby="where">
+    <h2 id="where">Where you are</h2>
+    <nav class="map" aria-label="Map of the engine">
+    <div class="memory">
+      <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
+      <a class="part session" href="session.html"><span class="n">2</span>Session</a>
+      <a class="part cursor" href="cursor.html"><span class="n">3</span>Cursor</a>
+      <a class="part btree" href="btree.html"><span class="n">4</span>B-tree</a>
+      <a class="part update-chains" href="update-chains.html"><span class="n">5</span>Update chains</a>
+      <a class="part transactions" href="transactions.html" aria-current="page"><span class="n">6</span>Transactions</a>
+      <a class="part cache" href="cache.html"><span class="n">7</span>Cache</a>
+      <span class="part reconciliation"><span class="n">9</span>Reconciliation</span>
+      <span class="part checkpoints"><span class="n">11</span>Checkpoints</span>
+    </div>
+    <div class="disk">
+      <p>On disk</p>
+      <a class="part blocks" href="blocks.html"><span class="n">8</span>Blocks</a>
+      <span class="part history-store"><span class="n">10</span>History store</span>
+      <span class="part journal"><span class="n">12</span>Journal</span>
+    </div>
+  </nav>
+    <nav class="around" aria-label="Lessons">
+      <a rel="prev" href="update-chains.html"><span>Previous lesson</span><b>Update chains</b></a> <a rel="next" href="cache.html"><span>Next lesson</span><b>Cache</b>Why does a change in memory wait for the disk?</a>
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>
