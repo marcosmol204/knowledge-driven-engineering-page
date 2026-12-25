@@ -8,7 +8,8 @@
     "0": "node 00-crash.js",
     "1": "node 01-connection.js",
     "2": "node 02-session.js",
-    "3": "node 03-cursor.js"
+    "3": "node 03-cursor.js",
+    "4": "node 04-btree.js"
   },
   "dependencies": {
     "mongoose": "^9.13.6"

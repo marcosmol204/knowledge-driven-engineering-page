@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 export const ORDER_ID = "65f000000000000000000001";
-export const orderSchema = new mongoose.Schema({ customer: String, status: String, total: Number });
+export const orderSchema = new mongoose.Schema({ customer: String, status: String, total: Number, trackingCode: String });
 export const URL = "mongodb://127.0.0.1:27017/shop";
 
 /** One instance of the backend: its own connection pool, its own Order model. minPoolSize fills the pool early. */
