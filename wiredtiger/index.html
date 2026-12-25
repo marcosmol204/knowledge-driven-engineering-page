@@ -35,7 +35,7 @@
     <div class="memory">
       <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
       <a class="part session" href="session.html"><span class="n">2</span>Session</a>
-      <span class="part cursor"><span class="n">3</span>Cursor</span>
+      <a class="part cursor" href="cursor.html"><span class="n">3</span>Cursor</a>
       <span class="part btree"><span class="n">4</span>B-tree</span>
       <span class="part update-chains"><span class="n">5</span>Update chains</span>
       <span class="part transactions"><span class="n">6</span>Transactions</span>
@@ -53,7 +53,7 @@
 
   <section class="wrap" aria-labelledby="lessons">
     <h2 id="lessons">Lessons</h2>
-    <p class="note">Take them in order: each one builds on the ones before it. The first three are ready to read and to watch, each with its lab. The others arrive one by one.</p>
+    <p class="note">Take them in order: each one builds on the ones before it. The first four are ready to read and to watch, each with its lab. The others arrive one by one.</p>
     <ol class="lessons">
       <li id="start">
         <span class="n"></span>
@@ -72,8 +72,8 @@
       </li>
       <li id="cursor">
         <span class="n">3</span>
-        <div><h3>Cursor</h3><p>Who keeps your place in a find between batches?</p></div>
-        <div class="links"><span></span> <span>Video coming</span></div>
+        <div><h3>Cursor</h3><p>Your loop died with CursorNotFound. Who lost your place?</p></div>
+        <div class="links"><a href="cursor.html" aria-label="Read Cursor">Read</a> <a href="https://youtu.be/T_1XLhxOB9U" aria-label="Watch Cursor, 3:23">Watch (3:23)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#3-the-cursor" aria-label="Cursor lab">Lab</a></div>
       </li>
       <li id="btree">
         <span class="n">4</span>
@@ -159,6 +159,15 @@ After 500 findById         514                  1</pre>
 100 findById, one by one           514                   26
 100 transactions, left open        519                  124</pre>
         <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#2-the-session">Session lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>3. The cursor</h3>
+        <p>Paused loops keep no cursor open in the engine. A slow loop loses its place, unless it keeps its own.</p>
+        <pre tabindex="0" aria-label="Output of the cursor lab">100 loops, paused          MongoDB cursors: 100   WiredTiger cursors:   8
+
+for await (find)   stopped after 16933 orders, CursorNotFound
+after the last _id finished, 40000 orders</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#3-the-cursor">Cursor lab on GitHub</a></p>
       </div>
     </div>
   </section>

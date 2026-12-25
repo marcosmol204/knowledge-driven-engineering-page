@@ -64,7 +64,7 @@ def page(path,title,desc,body,root,here="",course=""):
 LESSONS=[("start","Start here","MongoDB crashed right after a save. Is the order lost?","sF6qJaogKNo","3:04","#0-the-crash"),
 ("connection","Connection","500 client connections. How many reach the engine?","unUFcC0EwBw","3:38","#1-the-connection"),
 ("session","Session","What does the database hold while your code waits?","FPbZECKcmPI","3:15","#2-the-session"),
-("cursor","Cursor","Who keeps your place in a find between batches?","","",""),
+("cursor","Cursor","Your loop died with CursorNotFound. Who lost your place?","T_1XLhxOB9U","3:23","#3-the-cursor"),
 ("btree","B-tree","How does a find reach one document among millions?","","",""),
 ("update-chains","Update chains","One document, two versions. Where do both live?","","",""),
 ("transactions","Transactions","Why does MongoDB say “snapshot too old”?","","",""),
@@ -138,7 +138,7 @@ page("index.html","Knowledge Driven Engineering: free courses on engineering int
           {WT}
           <h3><a href="wiredtiger/">The Engine Behind MongoDB</a></h3>
           <p>WiredTiger is the storage engine inside MongoDB. Learn its twelve parts one at a time, and see why your database behaves the way it does.</p>
-          <p class="state"><span class="tag">The first 3 lessons are out, each with a video and a lab</span></p>
+          <p class="state"><span class="tag">The first 4 lessons are out, each with a video and a lab</span></p>
           <a class="button" href="wiredtiger/">Open the course</a>
         </div>
       </article>
@@ -229,7 +229,7 @@ page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a
 
   <section class="wrap" aria-labelledby="lessons">
     <h2 id="lessons">Lessons</h2>
-    <p class="note">Take them in order: each one builds on the ones before it. The first three are ready to read and to watch, each with its lab. The others arrive one by one.</p>
+    <p class="note">Take them in order: each one builds on the ones before it. The first four are ready to read and to watch, each with its lab. The others arrive one by one.</p>
     <ol class="lessons">
 {j(row(n,l) for n,l in enumerate(LESSONS))}
     </ol>
@@ -272,6 +272,15 @@ After 500 findById         514                  1</pre>
 100 transactions, left open        519                  124</pre>
         <p class="links"><a href="{LABS}#2-the-session">Session lab on GitHub</a></p>
       </div>
+      <div class="full">
+        <h3>3. The cursor</h3>
+        <p>Paused loops keep no cursor open in the engine. A slow loop loses its place, unless it keeps its own.</p>
+        <pre tabindex="0" aria-label="Output of the cursor lab">100 loops, paused          MongoDB cursors: 100   WiredTiger cursors:   8
+
+for await (find)   stopped after 16933 orders, CursorNotFound
+after the last _id finished, 40000 orders</pre>
+        <p class="links"><a href="{LABS}#3-the-cursor">Cursor lab on GitHub</a></p>
+      </div>
     </div>
   </section>''',"../",course="wiredtiger")
 
@@ -287,7 +296,7 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
       <div>
         {WT}
         <h2><a href="../wiredtiger/">The Engine Behind MongoDB</a></h2>
-        <p class="state"><span class="tag">The first 3 lessons are out, each with a video and a lab</span></p>
+        <p class="state"><span class="tag">The first 4 lessons are out, each with a video and a lab</span></p>
         <p class="note">WiredTiger, the storage engine inside MongoDB: how it takes a write, keeps it in memory, and gets it safely to disk.</p>
         <a class="button" href="../wiredtiger/">Open the course</a>
       </div>
@@ -295,7 +304,7 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
         <h3>Core concepts</h3>
         <ol class="names">{names}</ol>
         <h3>Labs</h3>
-        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li></ul>
+        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li> <li><a href="{LABS}#3-the-cursor">The cursor</a></li></ul>
       </div>
     </article>
     <article class="course mongodb">

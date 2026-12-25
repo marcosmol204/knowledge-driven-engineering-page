@@ -1,0 +1,49 @@
+<p>Your code goes through every paid order and sends an invoice for each one:</p>
+<pre>for await (const order of Order.find({ status: "paid" })) {
+  await sendInvoice(order)   // half a second
+}</pre>
+<p>It sends about seventeen thousand. Then it dies with <code>CursorNotFound</code>. The server is up, and the orders are still there. So what is this cursor, and who lost it?</p>
+
+<h2>Your place in a table</h2>
+<p>In the last lesson, every session was a desk, and on it was your place in the data. That place is the <b>cursor</b>.</p>
+<p>Think of a bookmark. It marks one place in one book. A <b>WiredTiger cursor</b> marks one place in one table, and your orders are a table. It can jump straight to one order, or step to the next. A cursor belongs to its session, and one session can have many.</p>
+
+<h2>Holding a place has a price</h2>
+<p>Unlike a bookmark, holding this place has a price. The engine loads your orders into memory in groups, called pages. While a cursor stands on a page, the engine can't simply take that page out of memory.</p>
+<p>Now imagine a hundred loops, each one standing on a page while it sends an invoice. MongoDB doesn't let them stand there.</p>
+
+<h2>The bookmark and the note</h2>
+<p>MongoDB sends your orders in batches. After each batch it writes down where it was, and lets the bookmark go. When your loop needs more, MongoDB reads its note, finds the place again, and goes on.</p>
+<p>Careful with the word again. MongoDB has a cursor too, and it's the note. The WiredTiger cursor is the bookmark. Your code only ever holds on to the note.</p>
+<p>We started a hundred loops on MongoDB 8.0 and paused them all:</p>
+<table>
+  <thead><tr><th scope="col">What we did</th><th scope="col">MongoDB cursors</th><th scope="col">WiredTiger cursors</th></tr></thead>
+  <tbody>
+    <tr><td>Before</td><td>0</td><td>8</td></tr>
+    <tr><td>100 loops, paused</td><td>100</td><td>8</td></tr>
+  </tbody>
+</table>
+<p>A paused loop keeps no cursor open in the engine.</p>
+
+<h2>Who lost the note</h2>
+<p>MongoDB did, on purpose. By default, if your loop doesn't ask for anything for thirty minutes, MongoDB forgets it and throws the note away.</p>
+<p>Our loop was quiet for much longer. The first batch had 101 orders. The second had almost seventeen thousand, because orders of about 1 KB fill a big batch. At half a second per invoice, that's more than two hours. Your code was busy, but to MongoDB it had gone silent. When it came back for the third batch, the note was gone.</p>
+
+<h2>Keep your own place</h2>
+<p>You could ask for smaller batches, so your loop comes back sooner. That helps with the thirty minutes. But the note still lives in the memory of one server. If that server crashes, the note is gone, even if another server takes over.</p>
+<p>So when the work is slow, keep the place in your code:</p>
+<pre>let last = "000000000000000000000000"   // before the first _id
+while (true) {
+  const orders = await Order.find({ status: "paid", _id: { $gt: last } })
+    .sort({ _id: 1 }).limit(100)
+  if (orders.length === 0) break
+  for (const order of orders) await sendInvoice(order)
+  last = orders.at(-1)._id   // your place, in your code
+}</pre>
+<p>In our lab we restarted the server in the middle. The normal loop died. This one finished all forty thousand orders.</p>
+
+<aside>
+  <h2>The decision: who keeps your place</h2>
+  <p>A fast loop can use MongoDB's note. A slow one should keep its own.</p>
+  <p>If your code itself can crash, save the last <code>_id</code> somewhere too. An invoice sent just before the crash can then be sent twice, so make sure a repeated one does no harm.</p>
+</aside>
