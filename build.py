@@ -29,6 +29,7 @@ def page(path,title,desc,body,root,here=""):
 <meta property="og:type" content="website">
 <link rel="icon" href="{ICON}">
 <link rel="stylesheet" href="{root}style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "66fa91776c9a4cda9019a39ac35532bd"}}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
 <header class="wrap top">
