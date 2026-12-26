@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkpoints: Would a save every 5 seconds make your orders safer?</title>
+<meta name="description" content="Would a save every 5 seconds make your orders safer? Lesson 11 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:title" content="Checkpoints: Would a save every 5 seconds make your orders safer?">
+<meta property="og:description" content="Would a save every 5 seconds make your orders safer? Lesson 11 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "66fa91776c9a4cda9019a39ac35532bd"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="wiredtiger">
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+    <a class="icon" href="https://www.instagram.com/knowledge.driven.engineering/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+  </nav>
+</header>
+<main>
+<article class="lesson">
+    <div class="cover"></div>
+    <header class="wrap">
+      <svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#fff"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>
+      <p><a href="./">The Engine Behind MongoDB</a>, lesson 11 of 12</p>
+      <h1>Checkpoints</h1>
+      <p class="lead">Would a save every 5 seconds make your orders safer?</p>
+      <div class="links"><a class="button" href="https://youtu.be/c9t7gfH2FPA">Watch the video (3:47)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#11-the-checkpoint">Run the lab</a> <span>3 minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+          <li><a href="#part-1">Files that don't agree</a></li>
+          <li><a href="#part-2">A save point</a></li>
+          <li><a href="#part-3">A crash in the middle</a></li>
+          <li><a href="#part-4">One print, or twelve</a></li>
+          <li><a href="#part-5">The decision: leave it at sixty</a></li>
+        </ol>
+      </nav>
+      <div class="prose">
+<p>Once a minute, MongoDB brings its data files up to date. If the server crashes, that sounds like a whole minute of orders at risk. So somebody on your team changes the setting, to every five seconds. That must be safer.</p>
+<p>We ran both in the lab: the same shop, with the same 2,000 changes a second, for about a minute.</p>
+<table>
+  <thead><tr><th scope="col">Data files saved</th><th scope="col">Written to disk</th></tr></thead>
+  <tbody>
+    <tr><td>Every 60 seconds</td><td>58 MB</td></tr>
+    <tr><td>Every 5 seconds</td><td>323 MB</td></tr>
+  </tbody>
+</table>
+<p>The orders MongoDB had already confirmed were not any safer. So what did all that writing buy?</p>
+
+<h2 id="part-1">Files that don't agree</h2>
+<p>Your orders are not in one file. The collection has its own, every index has its own, and so does the <a href="history-store.html">archive</a> from the last lesson. Their pages don't reach the disk together: one leaves the cache now, and another one much later.</p>
+<p>Imagine the server crashes in between. The new order is in one file, but the index, in another file, has never heard of it. Each file looks fine. Together, they don't make sense.</p>
+
+<h2 id="part-2">A save point</h2>
+<p>If you play games, you know the solution. You don't save the player now and the map later. You save everything, at one moment. That's a <b>checkpoint</b>: all the files, as they were at one single moment.</p>
+<ol class="steps">
+  <li>WiredTiger goes through the files. Every page that changed since the last save gets a clean print, in a free space. That's <a href="reconciliation.html">reconciliation</a> again.</li>
+  <li>The archive comes after your data, because printing those pages can add new cards to it.</li>
+  <li>Last, WiredTiger writes down where each file's new version starts. Only then, the new save counts.</li>
+</ol>
+
+<h2 id="part-3">A crash in the middle</h2>
+<p>That small step comes last because the server can also crash during the save. Then some of the new prints are already on disk, but nobody wrote down where they are, so they don't count. The old save does. WiredTiger never writes over its <a href="blocks.html">blocks</a>, so it's still complete.</p>
+<p>We tried it. Five times, we killed the server in the middle of thousands of changes, and started it again. Every time, the collection and its indexes agreed: 50,000 orders in each of them.</p>
+
+<h2 id="part-4">One print, or twelve</h2>
+<p>So why does saving more often cost so much? Because the same pages change again and again. Say one page gets a new note every second:</p>
+<figure>
+  <ol class="flow"><li>60 notes, one save a minute</li><li class="hot">1 print</li></ol>
+  <ol class="flow"><li>60 notes, a save every 5 seconds</li><li class="hot">12 prints</li></ol>
+  <figcaption>The same changes, printed once or twelve times.</figcaption>
+</figure>
+<p>In the lab, the changes were spread over all the orders, so almost every save had to print all of them again: about 21 MB, each time.</p>
+
+<aside>
+  <h2 id="part-5">The decision: leave it at sixty</h2>
+  <p>Don't change it to protect your orders. The last minute is protected by something else, the journal, in the next lesson. A checkpoint gives you a place to start from after a crash. More checkpoints make the way back shorter, but you pay for them all day, with every write.</p>
+  <p>So leave it at sixty seconds, unless you've measured a reason to change it. And if your database gets slow about once a minute, you have a suspect: <code>db.serverStatus().wiredTiger.checkpoint</code> tells you how long the last one took.</p>
+</aside>
+        <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where" aria-labelledby="where">
+    <h2 id="where">Where you are</h2>
+    <nav class="map" aria-label="Map of the engine">
+    <div class="memory">
+      <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
+      <a class="part session" href="session.html"><span class="n">2</span>Session</a>
+      <a class="part cursor" href="cursor.html"><span class="n">3</span>Cursor</a>
+      <a class="part btree" href="btree.html"><span class="n">4</span>B-tree</a>
+      <a class="part update-chains" href="update-chains.html"><span class="n">5</span>Update chains</a>
+      <a class="part transactions" href="transactions.html"><span class="n">6</span>Transactions</a>
+      <a class="part cache" href="cache.html"><span class="n">7</span>Cache</a>
+      <a class="part reconciliation" href="reconciliation.html"><span class="n">9</span>Reconciliation</a>
+      <a class="part checkpoints" href="checkpoints.html" aria-current="page"><span class="n">11</span>Checkpoints</a>
+    </div>
+    <div class="disk">
+      <p>On disk</p>
+      <a class="part blocks" href="blocks.html"><span class="n">8</span>Blocks</a>
+      <a class="part history-store" href="history-store.html"><span class="n">10</span>History store</a>
+      <span class="part journal"><span class="n">12</span>Journal</span>
+    </div>
+  </nav>
+    <nav class="around" aria-label="Lessons">
+      <a rel="prev" href="history-store.html"><span>Previous lesson</span><b>History store</b></a> <p><span>Next lesson, coming soon</span><b>Journal</b>The commit returned success. Does it survive a crash?</p>
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>

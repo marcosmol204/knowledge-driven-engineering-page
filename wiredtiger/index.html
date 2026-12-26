@@ -40,20 +40,20 @@
       <a class="part update-chains" href="update-chains.html"><span class="n">5</span>Update chains</a>
       <a class="part transactions" href="transactions.html"><span class="n">6</span>Transactions</a>
       <a class="part cache" href="cache.html"><span class="n">7</span>Cache</a>
-      <span class="part reconciliation"><span class="n">9</span>Reconciliation</span>
-      <span class="part checkpoints"><span class="n">11</span>Checkpoints</span>
+      <a class="part reconciliation" href="reconciliation.html"><span class="n">9</span>Reconciliation</a>
+      <a class="part checkpoints" href="checkpoints.html"><span class="n">11</span>Checkpoints</a>
     </div>
     <div class="disk">
       <p>On disk</p>
       <a class="part blocks" href="blocks.html"><span class="n">8</span>Blocks</a>
-      <span class="part history-store"><span class="n">10</span>History store</span>
+      <a class="part history-store" href="history-store.html"><span class="n">10</span>History store</a>
       <span class="part journal"><span class="n">12</span>Journal</span>
     </div>
   </nav>
 
   <section class="wrap" aria-labelledby="lessons">
     <h2 id="lessons">Lessons</h2>
-    <p class="note">Take them in order: each one builds on the ones before it. The first nine are ready to read and to watch, each with its lab. The others arrive one by one.</p>
+    <p class="note">Take them in order: each one builds on the ones before it. The first twelve are ready to read and to watch, each with its lab. The others arrive one by one.</p>
     <ol class="lessons">
       <li id="start">
         <span class="n"></span>
@@ -102,18 +102,18 @@
       </li>
       <li id="reconciliation">
         <span class="n">9</span>
-        <div><h3>Reconciliation</h3><p>Why does MongoDB write a deleted document to disk again?</p></div>
-        <div class="links"><span></span> <span>Video coming</span></div>
+        <div><h3>Reconciliation</h3><p>You deleted half your orders. Why did the file get bigger?</p></div>
+        <div class="links"><a href="reconciliation.html" aria-label="Read Reconciliation">Read</a> <a href="https://youtu.be/w1PlDNiM18Y" aria-label="Watch Reconciliation, 3:33">Watch (3:33)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#9-reconciliation" aria-label="Reconciliation lab">Lab</a></div>
       </li>
       <li id="history-store">
         <span class="n">10</span>
-        <div><h3>History store</h3><p>Where does MongoDB keep the older versions?</p></div>
-        <div class="links"><span></span> <span>Video coming</span></div>
+        <div><h3>History store</h3><p>Why is WiredTigerHS.wt bigger than your data?</p></div>
+        <div class="links"><a href="history-store.html" aria-label="Read History store">Read</a> <a href="https://youtu.be/gtvxH95PLks" aria-label="Watch History store, 3:49">Watch (3:49)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#10-the-history-store" aria-label="History store lab">Lab</a></div>
       </li>
       <li id="checkpoints">
         <span class="n">11</span>
-        <div><h3>Checkpoints</h3><p>How do the files on disk come to agree with each other?</p></div>
-        <div class="links"><span></span> <span>Video coming</span></div>
+        <div><h3>Checkpoints</h3><p>Would a save every 5 seconds make your orders safer?</p></div>
+        <div class="links"><a href="checkpoints.html" aria-label="Read Checkpoints">Read</a> <a href="https://youtu.be/c9t7gfH2FPA" aria-label="Watch Checkpoints, 3:47">Watch (3:47)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#11-the-checkpoint" aria-label="Checkpoints lab">Lab</a></div>
       </li>
       <li id="journal">
         <span class="n">12</span>
@@ -207,6 +207,33 @@ a fast disk                                   0.6 ms                           0
         <pre tabindex="0" aria-label="Output of the Block lab">saved                    file: 275.1 MB   free inside it:   0.0 MB
 deleted the older half   file: 275.1 MB   free inside it: 137.4 MB</pre>
         <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#8-the-blocks">Block lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>9. Reconciliation</h3>
+        <p>Half of the orders are deleted. On one server the file keeps its size. On a replica set it grows, because the deleted orders are written again.</p>
+        <pre tabindex="0" aria-label="Output of the Reconciliation lab">             before     after      written by the delete
+one server   109.9 MB   110.0 MB                 0.0 MB
+replica set  114.5 MB   172.8 MB                55.9 MB</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#9-reconciliation">Reconciliation lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>10. The history store</h3>
+        <p>One job goes over 20,000 orders, 21 MB in total. The archive grows with what really changed, not with how much you send.</p>
+        <pre tabindex="0" aria-label="Output of the History store lab">                                      archive grew
+10 passes, new content each time          249.3 MB
+10 passes, only the status                 37.4 MB
+10 passes, whole order, new status only    44.0 MB
+1 pass, new content                        22.3 MB</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#10-the-history-store">History store lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>11. The checkpoint</h3>
+        <p>The same 2,000 changes a second, saved once a minute and every five seconds. A second lab kills the server five times and checks the orders.</p>
+        <pre tabindex="0" aria-label="Output of the Checkpoint lab">a save every 60 s   checkpoints:  2   written:  57.8 MB
+a save every  5 s   checkpoints: 14   written: 312.1 MB
+
+crash 1, after 33,419 changes   orders: 50,000   in the index: 50,000</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#11-the-checkpoint">Checkpoint lab on GitHub</a></p>
       </div>
     </div>
   </section>

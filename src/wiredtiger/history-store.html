@@ -1,0 +1,46 @@
+<p>Every night, a job goes over all the orders in your shop. It makes ten passes, and each pass rewrites most of the order. The orders take about 20 MB. But in the same folder, another file has grown to 250.</p>
+<p>You didn't create it, and none of your collections is in it. Its name is <code>WiredTigerHS.wt</code>. What's inside, and why is it ten times bigger than your orders?</p>
+
+<h2>The archive</h2>
+<p>In the last lesson, WiredTiger printed a clean page, with one line for each order: the newest version. But a report that started earlier may still need an older one. It can't stay on that page, and it can't be thrown away. So it goes to an archive.</p>
+<p>Picture a cabinet full of cards. Each card holds one old version of one order, and two times: from when it was true, and until when. That archive is the <b>history store</b>. There's only one, and all your collections share it. Inside, it's something you already know: a <a href="btree.html">B-tree</a>, in its own file.</p>
+<table>
+  <thead><tr><th scope="col">Order 7</th><th scope="col">From</th><th scope="col">Until</th><th scope="col">Where</th></tr></thead>
+  <tbody>
+    <tr><td>pending</td><td>09:58</td><td>10:02</td><td>Archive</td></tr>
+    <tr><td>paid</td><td>10:02</td><td>10:05</td><td>Archive</td></tr>
+    <tr><td>shipped</td><td>10:05</td><td></td><td>The page</td></tr>
+  </tbody>
+</table>
+
+<h2>Three places to look</h2>
+<p>A report started while the order was still pending, and it asks for that order now:</p>
+<ol class="steps">
+  <li>It looks at the notes in memory. Nothing there is old enough.</li>
+  <li>It looks at the printed line. Shipped: too new.</li>
+  <li>It looks in the archive for this order, at its own moment. There's the card: pending.</li>
+</ol>
+<p>We did that in the lab. After ten passes, the shop read the newest version, and the report still read "pending", from the archive.</p>
+
+<h2>How long a card stays</h2>
+<p>A card can go when no reader can ask for that moment anymore. On a replica set, MongoDB keeps about five minutes of history, even if nobody is reading. So while the job runs, every version it replaces gets a card: 20,000 orders, ten passes, 200,000 cards.</p>
+<p>After those five minutes, the old cards can go. But the file doesn't have to shrink. Like any other file, it keeps the space for the next ones.</p>
+
+<h2>What makes it grow</h2>
+<p>The archive doesn't depend on how much data you have. It depends on how much you change. Four jobs, over the same 20,000 orders:</p>
+<table>
+  <thead><tr><th scope="col">The job</th><th scope="col">Archive grew</th></tr></thead>
+  <tbody>
+    <tr><td>10 passes, new content each time</td><td>253 MB</td></tr>
+    <tr><td>10 passes, only the status</td><td>32 MB</td></tr>
+    <tr><td>10 passes, the whole order with only a new status</td><td>43 MB</td></tr>
+    <tr><td>1 pass, new content</td><td>23 MB</td></tr>
+  </tbody>
+</table>
+<p>When a change is small, WiredTiger can keep only the difference. That's why sending the whole order back wasn't expensive: only the status was new. It's not about how much you send. It's about how much really changed, and how many times.</p>
+
+<aside>
+  <h2>The decision: one pass, not ten</h2>
+  <p>If this file is growing, don't look for your biggest collection. Look for the job that changes the same orders again and again. Do its passes in your own code, and save each order once. In the lab, that made the archive grow ten times less.</p>
+  <p>And if somebody asks for a longer history, for longer reports, remember where it's paid: more minutes mean more cards. You can check the size today, in <code>db.serverStatus().wiredTiger.cache</code>, under "history store table on-disk size".</p>
+</aside>

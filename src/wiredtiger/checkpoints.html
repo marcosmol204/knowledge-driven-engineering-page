@@ -1,0 +1,41 @@
+<p>Once a minute, MongoDB brings its data files up to date. If the server crashes, that sounds like a whole minute of orders at risk. So somebody on your team changes the setting, to every five seconds. That must be safer.</p>
+<p>We ran both in the lab: the same shop, with the same 2,000 changes a second, for about a minute.</p>
+<table>
+  <thead><tr><th scope="col">Data files saved</th><th scope="col">Written to disk</th></tr></thead>
+  <tbody>
+    <tr><td>Every 60 seconds</td><td>58 MB</td></tr>
+    <tr><td>Every 5 seconds</td><td>323 MB</td></tr>
+  </tbody>
+</table>
+<p>The orders MongoDB had already confirmed were not any safer. So what did all that writing buy?</p>
+
+<h2>Files that don't agree</h2>
+<p>Your orders are not in one file. The collection has its own, every index has its own, and so does the <a href="history-store.html">archive</a> from the last lesson. Their pages don't reach the disk together: one leaves the cache now, and another one much later.</p>
+<p>Imagine the server crashes in between. The new order is in one file, but the index, in another file, has never heard of it. Each file looks fine. Together, they don't make sense.</p>
+
+<h2>A save point</h2>
+<p>If you play games, you know the solution. You don't save the player now and the map later. You save everything, at one moment. That's a <b>checkpoint</b>: all the files, as they were at one single moment.</p>
+<ol class="steps">
+  <li>WiredTiger goes through the files. Every page that changed since the last save gets a clean print, in a free space. That's <a href="reconciliation.html">reconciliation</a> again.</li>
+  <li>The archive comes after your data, because printing those pages can add new cards to it.</li>
+  <li>Last, WiredTiger writes down where each file's new version starts. Only then, the new save counts.</li>
+</ol>
+
+<h2>A crash in the middle</h2>
+<p>That small step comes last because the server can also crash during the save. Then some of the new prints are already on disk, but nobody wrote down where they are, so they don't count. The old save does. WiredTiger never writes over its <a href="blocks.html">blocks</a>, so it's still complete.</p>
+<p>We tried it. Five times, we killed the server in the middle of thousands of changes, and started it again. Every time, the collection and its indexes agreed: 50,000 orders in each of them.</p>
+
+<h2>One print, or twelve</h2>
+<p>So why does saving more often cost so much? Because the same pages change again and again. Say one page gets a new note every second:</p>
+<figure>
+  <ol class="flow"><li>60 notes, one save a minute</li><li class="hot">1 print</li></ol>
+  <ol class="flow"><li>60 notes, a save every 5 seconds</li><li class="hot">12 prints</li></ol>
+  <figcaption>The same changes, printed once or twelve times.</figcaption>
+</figure>
+<p>In the lab, the changes were spread over all the orders, so almost every save had to print all of them again: about 21 MB, each time.</p>
+
+<aside>
+  <h2>The decision: leave it at sixty</h2>
+  <p>Don't change it to protect your orders. The last minute is protected by something else, the <a href="journal.html">journal</a>, in the next lesson. A checkpoint gives you a place to start from after a crash. More checkpoints make the way back shorter, but you pay for them all day, with every write.</p>
+  <p>So leave it at sixty seconds, unless you've measured a reason to change it. And if your database gets slow about once a minute, you have a suspect: <code>db.serverStatus().wiredTiger.checkpoint</code> tells you how long the last one took.</p>
+</aside>

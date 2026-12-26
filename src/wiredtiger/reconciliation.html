@@ -1,0 +1,41 @@
+<p>Your shop needs disk space, so you delete half of the orders:</p>
+<pre>await Order.deleteMany({ createdAt: { $lt: lastYear } })</pre>
+<p>In the last lesson we did that on a single server, and the file kept its size. This time it's a replica set, like most databases in production. Before the delete, the file had 114 MB. After it, 173. You deleted half of your orders, and the file got bigger. Why would the engine write more, when you asked for less?</p>
+
+<h2>A clean print</h2>
+<p>Remember the page in memory: a printed page, covered in notes, where each note is a change somebody made. A page can't go to disk like that. It has to be clean, with one line for each order.</p>
+<p>So WiredTiger prints a new edition. It goes through all the notes and writes a clean page. That's <b>reconciliation</b>. It happens when a changed page has to leave the cache, or when it's time for a checkpoint. The new print goes to a free space in the file, and the old one isn't touched.</p>
+<figure>
+  <ol class="flow"><li>Page in the cache, with its notes</li><li class="hot">Reconciliation</li><li>New block on disk</li></ol>
+  <figcaption>The way from the cache to the file.</figcaption>
+</figure>
+
+<h2>One line per order</h2>
+<p>An order can have many notes, but it gets one line. For each order, reconciliation asks which version to print:</p>
+<ul class="steps">
+  <li>If a transaction was rolled back, its note is ignored.</li>
+  <li>If a transaction isn't finished yet, its note isn't printed. It stays in memory.</li>
+  <li>From the rest, the newest one wins: pending, paid and shipped become one line, shipped.</li>
+</ul>
+<p>If a report still needs an older version, that version goes to another place: the <a href="history-store.html">history store</a>, in the next lesson.</p>
+
+<h2>A delete is a note too</h2>
+<p>Your delete doesn't tear the line out of the page. It's one more note, and it says: this order is gone, since ten o'clock. If nobody can need that order anymore, the line is left out of the new print.</p>
+<p>But maybe a report started before ten. For that report, the order still exists. So the line is printed again, with the time it ended. New readers skip it, and the old report can still read it.</p>
+
+<h2>Who might still need it?</h2>
+<p>On a replica set, MongoDB keeps about five minutes of history, as we saw with <a href="transactions.html">transactions</a>. For five minutes, somebody might still ask for any order you deleted. A single server makes no such promise, so there the deleted lines were left out.</p>
+<table>
+  <thead><tr><th scope="col">Half deleted</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+  <tbody>
+    <tr><td>One server</td><td>110 MB</td><td>117 MB</td></tr>
+    <tr><td>Replica set</td><td>114 MB</td><td>173 MB</td></tr>
+  </tbody>
+</table>
+<p>On the replica set, all 50,000 deleted orders were printed again: 56 MB, just for the delete. And the old prints can only go after the new ones are safe on disk, so first the file has to grow. Once the five minutes are over, a later print can leave those orders out. Then their space is free too, inside the file.</p>
+
+<aside>
+  <h2>The decision: when to clean up</h2>
+  <p>A delete writes first, and gives the space back later. That makes a full disk the worst moment for a big cleanup, so start while there's still room. In our lab, it needed about as much room as the orders we deleted.</p>
+  <p>Smaller batches didn't help when they came close together: with five batches and two seconds between them, the file grew just as much. When it's done, you have the same choice as in the <a href="blocks.html">last lesson</a>: leave the space for new orders, or run <code>compact</code>.</p>
+</aside>
