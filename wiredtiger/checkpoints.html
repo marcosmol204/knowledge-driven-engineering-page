@@ -81,7 +81,7 @@
 
 <aside>
   <h2 id="part-5">The decision: leave it at sixty</h2>
-  <p>Don't change it to protect your orders. The last minute is protected by something else, the journal, in the next lesson. A checkpoint gives you a place to start from after a crash. More checkpoints make the way back shorter, but you pay for them all day, with every write.</p>
+  <p>Don't change it to protect your orders. The last minute is protected by something else, the <a href="journal.html">journal</a>, in the next lesson. A checkpoint gives you a place to start from after a crash. More checkpoints make the way back shorter, but you pay for them all day, with every write.</p>
   <p>So leave it at sixty seconds, unless you've measured a reason to change it. And if your database gets slow about once a minute, you have a suspect: <code>db.serverStatus().wiredTiger.checkpoint</code> tells you how long the last one took.</p>
 </aside>
         <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
@@ -106,11 +106,11 @@
       <p>On disk</p>
       <a class="part blocks" href="blocks.html"><span class="n">8</span>Blocks</a>
       <a class="part history-store" href="history-store.html"><span class="n">10</span>History store</a>
-      <span class="part journal"><span class="n">12</span>Journal</span>
+      <a class="part journal" href="journal.html"><span class="n">12</span>Journal</a>
     </div>
   </nav>
     <nav class="around" aria-label="Lessons">
-      <a rel="prev" href="history-store.html"><span>Previous lesson</span><b>History store</b></a> <p><span>Next lesson, coming soon</span><b>Journal</b>The commit returned success. Does it survive a crash?</p>
+      <a rel="prev" href="history-store.html"><span>Previous lesson</span><b>History store</b></a> <a rel="next" href="journal.html"><span>Next lesson</span><b>Journal</b>The commit returned success. Does it survive a crash?</a>
     </nav>
   </section>
   <script>

@@ -73,7 +73,7 @@ LESSONS=[("start","Start here","MongoDB crashed right after a save. Is the order
 ("reconciliation","Reconciliation","You deleted half your orders. Why did the file get bigger?","w1PlDNiM18Y","3:33","#9-reconciliation"),
 ("history-store","History store","Why is WiredTigerHS.wt bigger than your data?","gtvxH95PLks","3:49","#10-the-history-store"),
 ("checkpoints","Checkpoints","Would a save every 5 seconds make your orders safer?","c9t7gfH2FPA","3:47","#11-the-checkpoint"),
-("journal","Journal","The commit returned success. Does it survive a crash?","","","")]
+("journal","Journal","The commit returned success. Does it survive a crash?","Y8n0kmfnwnY","3:16","#12-the-journal")]
 READY=[l for l in LESSONS if os.path.exists(f"src/wiredtiger/{l[0]}.html")]
 def ready(id): return any(l[0]==id for l in READY)
 def link(l,base=""):
@@ -138,7 +138,7 @@ page("index.html","Knowledge Driven Engineering: free courses on engineering int
           {WT}
           <h3><a href="wiredtiger/">The Engine Behind MongoDB</a></h3>
           <p>WiredTiger is the storage engine inside MongoDB. Learn its twelve parts one at a time, and see why your database behaves the way it does.</p>
-          <p class="state"><span class="tag">The first 12 lessons are out, each with a video and a lab</span></p>
+          <p class="state"><span class="tag">All 12 core concepts are out, each with a video and a lab</span></p>
           <a class="button" href="wiredtiger/">Open the course</a>
         </div>
       </article>
@@ -347,6 +347,13 @@ a save every  5 s   checkpoints: 14   written: 312.1 MB
 crash 1, after 33,419 changes   orders: 50,000   in the index: 50,000</pre>
         <p class="links"><a href="{LABS}#11-the-checkpoint">Checkpoint lab on GitHub</a></p>
       </div>
+      <div class="full">
+        <h3>12. The journal</h3>
+        <p>300 payments are confirmed, then the server is killed at once. With the journal wait, they all survive. The lab syncs the journal every 500 ms, not the default 100.</p>
+        <pre tabindex="0" aria-label="Output of the Journal lab">  w: 1, j: false      0 of 300 still there
+  w: 1, j: true     300 of 300 still there</pre>
+        <p class="links"><a href="{LABS}#12-the-journal">Journal lab on GitHub</a></p>
+      </div>
     </div>
   </section>''',"../",course="wiredtiger")
 
@@ -362,7 +369,7 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
       <div>
         {WT}
         <h2><a href="../wiredtiger/">The Engine Behind MongoDB</a></h2>
-        <p class="state"><span class="tag">The first 12 lessons are out, each with a video and a lab</span></p>
+        <p class="state"><span class="tag">All 12 core concepts are out, each with a video and a lab</span></p>
         <p class="note">WiredTiger, the storage engine inside MongoDB: how it takes a write, keeps it in memory, and gets it safely to disk.</p>
         <a class="button" href="../wiredtiger/">Open the course</a>
       </div>
@@ -370,7 +377,7 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
         <h3>Core concepts</h3>
         <ol class="names">{names}</ol>
         <h3>Labs</h3>
-        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li> <li><a href="{LABS}#3-the-cursor">The cursor</a></li> <li><a href="{LABS}#4-the-b-tree">The B-tree</a></li> <li><a href="{LABS}#5-the-update-chain">The update chain</a></li> <li><a href="{LABS}#6-the-transaction">The transaction</a></li> <li><a href="{LABS}#7-the-cache">The cache</a></li> <li><a href="{LABS}#8-the-blocks">The blocks</a></li> <li><a href="{LABS}#9-reconciliation">Reconciliation</a></li> <li><a href="{LABS}#10-the-history-store">The history store</a></li> <li><a href="{LABS}#11-the-checkpoint">The checkpoint</a></li></ul>
+        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li> <li><a href="{LABS}#3-the-cursor">The cursor</a></li> <li><a href="{LABS}#4-the-b-tree">The B-tree</a></li> <li><a href="{LABS}#5-the-update-chain">The update chain</a></li> <li><a href="{LABS}#6-the-transaction">The transaction</a></li> <li><a href="{LABS}#7-the-cache">The cache</a></li> <li><a href="{LABS}#8-the-blocks">The blocks</a></li> <li><a href="{LABS}#9-reconciliation">Reconciliation</a></li> <li><a href="{LABS}#10-the-history-store">The history store</a></li> <li><a href="{LABS}#11-the-checkpoint">The checkpoint</a></li> <li><a href="{LABS}#12-the-journal">The journal</a></li></ul>
       </div>
     </article>
     <article class="course mongodb">

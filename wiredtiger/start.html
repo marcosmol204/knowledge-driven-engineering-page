@@ -65,7 +65,7 @@ await order.save()</pre>
 <p>So far everything happened in memory, in the engine's <a href="cache.html">cache</a>. On disk the data lives in <a href="blocks.html">blocks</a>, and <a href="reconciliation.html">reconciliation</a> turns what is in memory into those blocks. If someone still needs an older version, it can move to the <a href="history-store.html">history store</a>.</p>
 
 <h2 id="part-5">Surviving the crash</h2>
-<p>About once a minute, a <a href="checkpoints.html">checkpoint</a> brings the data files up to date. Our crash came before the next one, so the files said "pending". But before MongoDB said "safe on disk", the change was already in one more place: the journal. After the crash, WiredTiger read the journal, and the payment came back.</p>
+<p>About once a minute, a <a href="checkpoints.html">checkpoint</a> brings the data files up to date. Our crash came before the next one, so the files said "pending". But before MongoDB said "safe on disk", the change was already in one more place: the <a href="journal.html">journal</a>. After the crash, WiredTiger read the journal, and the payment came back.</p>
 <figure>
   <pre>order.save() returned: paid
 mongod crashed
@@ -101,7 +101,7 @@ mongod restarted, findById says: paid</pre>
       <p>On disk</p>
       <a class="part blocks" href="blocks.html"><span class="n">8</span>Blocks</a>
       <a class="part history-store" href="history-store.html"><span class="n">10</span>History store</a>
-      <span class="part journal"><span class="n">12</span>Journal</span>
+      <a class="part journal" href="journal.html"><span class="n">12</span>Journal</a>
     </div>
   </nav>
     <nav class="around" aria-label="Lessons">

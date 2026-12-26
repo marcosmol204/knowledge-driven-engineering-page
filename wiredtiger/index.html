@@ -47,7 +47,7 @@
       <p>On disk</p>
       <a class="part blocks" href="blocks.html"><span class="n">8</span>Blocks</a>
       <a class="part history-store" href="history-store.html"><span class="n">10</span>History store</a>
-      <span class="part journal"><span class="n">12</span>Journal</span>
+      <a class="part journal" href="journal.html"><span class="n">12</span>Journal</a>
     </div>
   </nav>
 
@@ -118,7 +118,7 @@
       <li id="journal">
         <span class="n">12</span>
         <div><h3>Journal</h3><p>The commit returned success. Does it survive a crash?</p></div>
-        <div class="links"><span></span> <span>Video coming</span></div>
+        <div class="links"><a href="journal.html" aria-label="Read Journal">Read</a> <a href="https://youtu.be/Y8n0kmfnwnY" aria-label="Watch Journal, 3:16">Watch (3:16)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#12-the-journal" aria-label="Journal lab">Lab</a></div>
       </li>
     </ol>
   </section>
@@ -234,6 +234,13 @@ a save every  5 s   checkpoints: 14   written: 312.1 MB
 
 crash 1, after 33,419 changes   orders: 50,000   in the index: 50,000</pre>
         <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#11-the-checkpoint">Checkpoint lab on GitHub</a></p>
+      </div>
+      <div class="full">
+        <h3>12. The journal</h3>
+        <p>300 payments are confirmed, then the server is killed at once. With the journal wait, they all survive. The lab syncs the journal every 500 ms, not the default 100.</p>
+        <pre tabindex="0" aria-label="Output of the Journal lab">  w: 1, j: false      0 of 300 still there
+  w: 1, j: true     300 of 300 still there</pre>
+        <p class="links"><a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#12-the-journal">Journal lab on GitHub</a></p>
       </div>
     </div>
   </section>

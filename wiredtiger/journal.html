@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal: The commit returned success. Does it survive a crash?</title>
+<meta name="description" content="The commit returned success. Does it survive a crash? Lesson 12 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:title" content="Journal: The commit returned success. Does it survive a crash?">
+<meta property="og:description" content="The commit returned success. Does it survive a crash? Lesson 12 of 12 in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "66fa91776c9a4cda9019a39ac35532bd"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="wiredtiger">
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+    <a class="icon" href="https://www.instagram.com/knowledge.driven.engineering/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+  </nav>
+</header>
+<main>
+<article class="lesson">
+    <div class="cover"></div>
+    <header class="wrap">
+      <svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#fff"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>
+      <p><a href="./">The Engine Behind MongoDB</a>, lesson 12 of 12</p>
+      <h1>Journal</h1>
+      <p class="lead">The commit returned success. Does it survive a crash?</p>
+      <div class="links"><a class="button" href="https://youtu.be/Y8n0kmfnwnY">Watch the video (3:16)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#12-the-journal">Run the lab</a> <span>3 minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+          <li><a href="#part-1">A list of what came after the save</a></li>
+          <li><a href="#part-2">Three places a record can be</a></li>
+          <li><a href="#part-3">Who waits, and for what</a></li>
+          <li><a href="#part-4">After the crash</a></li>
+          <li><a href="#part-5">The decision: which writes can you afford to lose?</a></li>
+          <li><a href="#part-6">The whole engine</a></li>
+        </ol>
+      </nav>
+      <div class="prose">
+<p>We're back where the course began. A customer paid, MongoDB confirmed it, and the server crashed a second later. The last checkpoint was taken before the payment, so the data files said "pending". After the restart, the order said "paid".</p>
+<p>Now we can explain it.</p>
+
+<h2 id="part-1">A list of what came after the save</h2>
+<p>In the last lesson, a checkpoint was a game's save point. Between saves, the game also keeps a short list of everything that happened. After a crash, it loads the last save and goes down the list. That list is the <b>journal</b>. It's MongoDB's name for WiredTiger's log.</p>
+<p>When a transaction commits, its changes are added to the end of the log as one record, with a checksum. The record holds results: "this order is now paid". Replaying it twice gives the same answer, so recovery can't do damage by repeating one.</p>
+
+<h2 id="part-2">Three places a record can be</h2>
+<p>Being in the log doesn't mean being on disk yet:</p>
+<table>
+  <thead><tr><th scope="col">The record is in</th><th scope="col">Process crash</th><th scope="col">Power cut</th></tr></thead>
+  <tbody>
+    <tr><td>WiredTiger's buffer, in memory</td><td>Lost</td><td>Lost</td></tr>
+    <tr><td>The operating system's cache</td><td>Survives</td><td>Lost</td></tr>
+    <tr><td>The disk</td><td>Survives</td><td>Survives</td></tr>
+  </tbody>
+</table>
+<p>So what matters is how far the record got before your code was told "done".</p>
+
+<h2 id="part-3">Who waits, and for what</h2>
+<p>MongoDB asks WiredTiger to sync the log to disk every hundred milliseconds by default. A write that must be on disk starts a sync and waits for it. Many writes waiting at the same moment share one sync, so it costs less than it sounds.</p>
+<p>On a replica set, the default write concern, "majority", waits for the journal on most of the servers. That's why our payment was safe. With <code>w: 1</code>, a server can confirm a write before it reaches the journal, and a crash can lose it.</p>
+
+<h2 id="part-4">After the crash</h2>
+<p>When MongoDB opens WiredTiger again, recovery starts from the last checkpoint and reads the log forward, applying each change. If the last record was only half written, its checksum doesn't match, and the log ends there. Then WiredTiger takes a new checkpoint. Older log files can be removed once a checkpoint covers them.</p>
+<p>On a server that isn't a replica set, the journal holds the orders themselves. On a replica set it holds the oplog, MongoDB's own record of writes. The collections go back to a checkpoint, and MongoDB applies the oplog again to catch up. In both cases, the payment comes back.</p>
+
+<aside>
+  <h2 id="part-5">The decision: which writes can you afford to lose?</h2>
+  <p>For orders and payments, keep the default write concern. For data you can lose or rebuild, like page views, <code>w: 1</code> answers sooner, and a crash can take the last moments with it. Choose it for each kind of data, and write down why.</p>
+</aside>
+
+<h2 id="part-6">The whole engine</h2>
+<p>A request enters through the one connection, borrows a session, and moves a cursor down a B-tree. Its change goes on an update chain, inside a transaction, on a page in the cache. Reconciliation turns that page into blocks and files older versions in the history store. A checkpoint makes the files agree, and the journal covers everything since.</p>
+<p>That's what was underneath <code>order.save()</code> all along.</p>
+        <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where" aria-labelledby="where">
+    <h2 id="where">Where you are</h2>
+    <nav class="map" aria-label="Map of the engine">
+    <div class="memory">
+      <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
+      <a class="part session" href="session.html"><span class="n">2</span>Session</a>
+      <a class="part cursor" href="cursor.html"><span class="n">3</span>Cursor</a>
+      <a class="part btree" href="btree.html"><span class="n">4</span>B-tree</a>
+      <a class="part update-chains" href="update-chains.html"><span class="n">5</span>Update chains</a>
+      <a class="part transactions" href="transactions.html"><span class="n">6</span>Transactions</a>
+      <a class="part cache" href="cache.html"><span class="n">7</span>Cache</a>
+      <a class="part reconciliation" href="reconciliation.html"><span class="n">9</span>Reconciliation</a>
+      <a class="part checkpoints" href="checkpoints.html"><span class="n">11</span>Checkpoints</a>
+    </div>
+    <div class="disk">
+      <p>On disk</p>
+      <a class="part blocks" href="blocks.html"><span class="n">8</span>Blocks</a>
+      <a class="part history-store" href="history-store.html"><span class="n">10</span>History store</a>
+      <a class="part journal" href="journal.html" aria-current="page"><span class="n">12</span>Journal</a>
+    </div>
+  </nav>
+    <nav class="around" aria-label="Lessons">
+      <a rel="prev" href="checkpoints.html"><span>Previous lesson</span><b>Checkpoints</b></a>
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>

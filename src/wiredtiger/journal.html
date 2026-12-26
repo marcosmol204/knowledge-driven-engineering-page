@@ -1,0 +1,35 @@
+<p>We're back where the course began. A customer paid, MongoDB confirmed it, and the server crashed a second later. The last checkpoint was taken before the payment, so the data files said "pending". After the restart, the order said "paid".</p>
+<p>Now we can explain it.</p>
+
+<h2>A list of what came after the save</h2>
+<p>In the last lesson, a checkpoint was a game's save point. Between saves, the game also keeps a short list of everything that happened. After a crash, it loads the last save and goes down the list. That list is the <b>journal</b>. It's MongoDB's name for WiredTiger's log.</p>
+<p>When a transaction commits, its changes are added to the end of the log as one record, with a checksum. The record holds results: "this order is now paid". Replaying it twice gives the same answer, so recovery can't do damage by repeating one.</p>
+
+<h2>Three places a record can be</h2>
+<p>Being in the log doesn't mean being on disk yet:</p>
+<table>
+  <thead><tr><th scope="col">The record is in</th><th scope="col">Process crash</th><th scope="col">Power cut</th></tr></thead>
+  <tbody>
+    <tr><td>WiredTiger's buffer, in memory</td><td>Lost</td><td>Lost</td></tr>
+    <tr><td>The operating system's cache</td><td>Survives</td><td>Lost</td></tr>
+    <tr><td>The disk</td><td>Survives</td><td>Survives</td></tr>
+  </tbody>
+</table>
+<p>So what matters is how far the record got before your code was told "done".</p>
+
+<h2>Who waits, and for what</h2>
+<p>MongoDB asks WiredTiger to sync the log to disk every hundred milliseconds by default. A write that must be on disk starts a sync and waits for it. Many writes waiting at the same moment share one sync, so it costs less than it sounds.</p>
+<p>On a replica set, the default write concern, "majority", waits for the journal on most of the servers. That's why our payment was safe. With <code>w: 1</code>, a server can confirm a write before it reaches the journal, and a crash can lose it.</p>
+
+<h2>After the crash</h2>
+<p>When MongoDB opens WiredTiger again, recovery starts from the last checkpoint and reads the log forward, applying each change. If the last record was only half written, its checksum doesn't match, and the log ends there. Then WiredTiger takes a new checkpoint. Older log files can be removed once a checkpoint covers them.</p>
+<p>On a server that isn't a replica set, the journal holds the orders themselves. On a replica set it holds the oplog, MongoDB's own record of writes. The collections go back to a checkpoint, and MongoDB applies the oplog again to catch up. In both cases, the payment comes back.</p>
+
+<aside>
+  <h2>The decision: which writes can you afford to lose?</h2>
+  <p>For orders and payments, keep the default write concern. For data you can lose or rebuild, like page views, <code>w: 1</code> answers sooner, and a crash can take the last moments with it. Choose it for each kind of data, and write down why.</p>
+</aside>
+
+<h2>The whole engine</h2>
+<p>A request enters through the one connection, borrows a session, and moves a cursor down a B-tree. Its change goes on an update chain, inside a transaction, on a page in the cache. Reconciliation turns that page into blocks and files older versions in the history store. A checkpoint makes the files agree, and the journal covers everything since.</p>
+<p>That's what was underneath <code>order.save()</code> all along.</p>
