@@ -44,6 +44,38 @@ services:
       interval: 1s
       timeout: 10s
       retries: 60
+  # The history store lab's server, started only by that lab: a replica set of one, like "replica". The lab starts it and removes it.
+  history:
+    image: mongo:8.0
+    profiles: ["history"]
+    command: ["--replSet", "rs0"]
+    ports: ["127.0.0.1:27021:27017"]
+    healthcheck:
+      test: |
+        mongosh --quiet --eval 'try { rs.status() } catch { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] }) }; if (!db.hello().isWritablePrimary) quit(1)'
+      interval: 1s
+      timeout: 10s
+      retries: 60
+  # The checkpoint lab's servers, started only by that lab: the default one minute between checkpoints, and one with five seconds.
+  every60:
+    image: mongo:8.0
+    profiles: ["checkpoints"]
+    ports: ["127.0.0.1:27022:27017"]
+    healthcheck:
+      test: mongosh --quiet --eval 'db.adminCommand("ping")'
+      interval: 1s
+      timeout: 10s
+      retries: 60
+  every5:
+    image: mongo:8.0
+    profiles: ["checkpoints"]
+    command: ["--syncdelay", "5"]
+    ports: ["127.0.0.1:27023:27017"]
+    healthcheck:
+      test: mongosh --quiet --eval 'db.adminCommand("ping")'
+      interval: 1s
+      timeout: 10s
+      retries: 60
 volumes:
   data:
   replica:

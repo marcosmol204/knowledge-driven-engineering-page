@@ -13,7 +13,11 @@
     "5": "node 05-update-chains.js",
     "6": "node 06-transactions.js",
     "7": "node 07-cache.js",
-    "8": "node 08-blocks.js"
+    "8": "node 08-blocks.js",
+    "9": "node 09-reconciliation.js",
+    "10": "node 10-history-store.js",
+    "11": "node 11-checkpoints.js",
+    "11:crash": "node 11-crash.js"
   },
   "dependencies": {
     "mongoose": "^9.13.6"
