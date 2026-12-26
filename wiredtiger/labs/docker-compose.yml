@@ -76,6 +76,19 @@ services:
       interval: 1s
       timeout: 10s
       retries: 60
+  # The journal lab's server, started only by that lab: a standalone mongod. Its journal is written every 500 ms, not every 100,
+  # so the kill below lands inside the window before the next write to disk.
+  journal:
+    image: mongo:8.0
+    profiles: ["journal"]
+    container_name: wiredtiger-labs-journal
+    command: ["--journalCommitInterval", "500"]
+    ports: ["127.0.0.1:27024:27017"]
+    healthcheck:
+      test: mongosh --quiet --eval 'db.adminCommand("ping")'
+      interval: 1s
+      timeout: 10s
+      retries: 60
 volumes:
   data:
   replica:

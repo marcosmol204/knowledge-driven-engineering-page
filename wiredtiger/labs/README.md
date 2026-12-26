@@ -31,6 +31,7 @@ npm run down    # stops MongoDB and deletes the labs' data
 | `npm run 9` | Core Concept #9: Reconciliation | Half the orders deleted: on one server the file stays about the same, on a replica set it grows by half, because the deleted orders are written again |
 | `npm run 10` | Core Concept #10: History store | Four jobs over the same 20,000 orders. Ten passes with new content grow `WiredTigerHS.wt` by about 250 MB, one pass by 23 MB. A report still reads `pending` |
 | `npm run 11` | Core Concept #11: Checkpoints | The same 130,000 changes on two servers: once a minute, the disk gets about 58 MB. Every five seconds, about 320 MB |
+| `npm run 12` | Core Concept #12: Journal | 300 confirmed payments and a server killed at once: with `j: false` none are left, with `j: true` all 300 |
 
 New labs arrive with their videos.
 
@@ -261,6 +262,20 @@ crash 5, after 42,235 changes   orders: 50,000   in the index: 50,000   valid: t
 
 The orders and their index are two files, and they agree after every restart. The restart begins from the last complete checkpoint, and then the journal
 brings back what came after it. It takes about half a minute.
+
+## 12. The journal
+
+```
+300 payments confirmed, then the server is killed at once.
+
+  w: 1, j: false      0 of 300 still there
+  w: 1, j: true     300 of 300 still there
+```
+
+A write with `j: true` waits until its journal record is on disk. With `j: false`, MongoDB confirms it first, and a crash before the next
+journal sync loses it. This lab syncs the journal every 500 ms instead of the default 100, so the kill lands inside that window: at the
+default, you lose less, and sometimes nothing. It starts its own server on port 27024, and removes it at the end. Try next: remove the
+`--journalCommitInterval` line in `docker-compose.yml` and run it a few times.
 
 ## If a port is taken
 
