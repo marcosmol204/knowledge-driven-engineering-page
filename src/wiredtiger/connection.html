@@ -1,5 +1,5 @@
 <p>Your shop's backend runs five instances. Each one keeps a pool of up to a hundred connections to the same MongoDB server. A customer opens an order, and your code runs one line:</p>
-<pre>const order = await Order.findById(id)</pre>
+<pre class="js">const order = await Order.findById(id)</pre>
 <p>On a busy day that can mean five hundred open connections. How many of them reach WiredTiger, the engine that stores the data?</p>
 
 <h2>Follow one findById</h2>

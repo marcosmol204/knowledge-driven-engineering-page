@@ -1,5 +1,5 @@
 <p>The disk is filling up, so you delete the old orders, half of the collection:</p>
-<pre>await Order.deleteMany({ createdAt: { $lt: lastYear } })</pre>
+<pre class="js">await Order.deleteMany({ createdAt: { $lt: lastYear } })</pre>
 <p>Before, the file had 275 MB. After, it has 275 MB. The orders are really gone, and your queries don't find them anymore. So where did the space go?</p>
 
 <h2>A parking lot</h2>

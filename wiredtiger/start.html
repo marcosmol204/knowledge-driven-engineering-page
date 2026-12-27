@@ -44,9 +44,9 @@
       </nav>
       <div class="prose">
 <p>A customer pays for an order in your shop. Your code saves it, and MongoDB answers that the change is safe on disk.</p>
-<pre>// default write concern: "majority"
-order.status = "paid"
-await order.save()</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="c">// default write concern: "majority"</span>
+order.status = <span class="s">"paid"</span>
+<span class="k">await</span> order.<span class="f">save</span>()</pre></div>
 <p>One second later the database crashes, and everything in its memory is gone. We opened the files where the orders live, and they still said <b>pending</b>. Then we restarted MongoDB and asked for the order again. It said <b>paid</b>.</p>
 <p>So where was the payment in between?</p>
 

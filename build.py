@@ -19,7 +19,16 @@ def icon(shape): return f'<svg class="course-icon" viewBox="0 0 32 32" aria-hidd
 WT=icon('<rect x="7" y="7" width="18" height="11" rx="2" fill="#fff"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/>')
 MDB=icon('<path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M13 8c-3 0-3 1.5-3 4s-.5 4-3 4c2.5 0 3 1.5 3 4s0 4 3 4M19 8c3 0 3 1.5 3 4s.5 4 3 4c-2.5 0-3 1.5-3 4s0 4-3 4"/>')
 COVER='<div class="cover"></div>'
+# A block of code: <pre class="js"> or <pre class="sh">. A plain <pre> is output, and stays as it is.
+LANGS={"js":("JavaScript",r"""(?P<c>//.*)|(?P<s>"[^"]*")|(?P<k>\b(?:const|let|await|for|of|while|if|break|return|true)\b)|(?P<f>\w+(?=\())|(?P<n>\b\d+\b)"""),
+"sh":("Terminal",r"(?P<c>#.*)")}
+def code(m):
+    label,tokens=LANGS[m[1]]
+    text=re.sub(tokens,lambda t:f'<span class="{t.lastgroup}">{t[0]}</span>',m[3])
+    name=m[2] or f' aria-label="{label} code"'
+    return f'<div class="code"><p>{label}</p><pre tabindex="0"{name}>{text}</pre></div>'
 def page(path,title,desc,body,root,here="",course=""):
+    body=re.sub(r'<pre class="(js|sh)"(.*?)>(.*?)</pre>',code,body,flags=re.S)
     nav="\n".join(f'    <a href="{h}"{CUR if t==here else ""}>{t}</a>' for t,h in [("Courses",root+"courses/"),("Labs",root+"#labs")])
     open(path,"w").write(f'''<!doctype html>
 <html lang="en">
@@ -118,7 +127,10 @@ page("index.html","Knowledge Driven Engineering: free courses on engineering int
         <div class="links">{watch_first} <a href="courses/">See all courses</a></div>
       </div>
       <div class="sim" data-step="0">
-        <p class="sim-code"><code>await order.save()</code> <span>Confirmed</span></p>
+        <pre class="js">const order = await Order.findById(id)
+await payments.charge(order)
+order.status = "paid"
+await order.save()   // confirmed</pre>
         <ul>
           <li class="sim-ram"><b>Memory</b> <span class="order">paid</span></li>
           <li class="sim-journal"><b>Journal <small>on disk</small></b> <span class="order">paid</span></li>
@@ -238,7 +250,7 @@ page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a
   <section class="wrap" aria-labelledby="labs">
     <h2 id="labs">Labs</h2>
     <p class="note">You need Docker and Node.js 20.19 or newer. Set up once:</p>
-    <pre style="margin-top: 1rem" tabindex="0" aria-label="Set up the labs">git clone {GH}.git
+    <pre class="sh" aria-label="Set up the labs">git clone {GH}.git
 cd knowledge-driven-engineering-page/wiredtiger/labs
 npm install
 npm run up      # starts MongoDB 8.0 in Docker

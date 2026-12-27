@@ -1,5 +1,5 @@
 <p>A customer pays for an order. Your code starts a transaction, updates the order, and calls the payment provider before it commits:</p>
-<pre>session.startTransaction()
+<pre class="js">session.startTransaction()
 await order.save({ session })
 await payments.charge(order)   // two seconds
 await session.commitTransaction()</pre>

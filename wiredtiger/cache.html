@@ -43,7 +43,7 @@
       </nav>
       <div class="prose">
 <p>It's the biggest sale of the year. Your shop saves two thousand changes every second, all of them like this one:</p>
-<pre>await Order.updateOne({ _id }, { status: "paid", customer })</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">await</span> Order.<span class="f">updateOne</span>({ _id }, { status: <span class="s">"paid"</span>, customer })</pre></div>
 <p>Each one takes less than a millisecond. Twenty seconds later, the same change takes more than a hundred. Same code, same traffic. And a change only touches a page in memory. So what is it waiting for?</p>
 
 <h2 id="part-1">A kitchen with room for so many plates</h2>

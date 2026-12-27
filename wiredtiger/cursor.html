@@ -44,9 +44,9 @@
       </nav>
       <div class="prose">
 <p>Your code goes through every paid order and sends an invoice for each one:</p>
-<pre>for await (const order of Order.find({ status: "paid" })) {
-  await sendInvoice(order)   // half a second
-}</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">for</span> <span class="k">await</span> (<span class="k">const</span> order <span class="k">of</span> Order.<span class="f">find</span>({ status: <span class="s">"paid"</span> })) {
+  <span class="k">await</span> <span class="f">sendInvoice</span>(order)   <span class="c">// half a second</span>
+}</pre></div>
 <p>It sends about seventeen thousand. Then it dies with <code>CursorNotFound</code>. The server is up, and the orders are still there. So what is this cursor, and who lost it?</p>
 
 <h2 id="part-1">Your place in a table</h2>
@@ -77,14 +77,14 @@
 <h2 id="part-5">Keep your own place</h2>
 <p>You could ask for smaller batches, so your loop comes back sooner. That helps with the thirty minutes. But the note still lives in the memory of one server. If that server crashes, the note is gone, even if another server takes over.</p>
 <p>So when the work is slow, keep the place in your code:</p>
-<pre>let last = "000000000000000000000000"   // before the first _id
-while (true) {
-  const orders = await Order.find({ status: "paid", _id: { $gt: last } })
-    .sort({ _id: 1 }).limit(100)
-  if (orders.length === 0) break
-  for (const order of orders) await sendInvoice(order)
-  last = orders.at(-1)._id   // your place, in your code
-}</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">let</span> last = <span class="s">"000000000000000000000000"</span>   <span class="c">// before the first _id</span>
+<span class="k">while</span> (<span class="k">true</span>) {
+  <span class="k">const</span> orders = <span class="k">await</span> Order.<span class="f">find</span>({ status: <span class="s">"paid"</span>, _id: { $gt: last } })
+    .<span class="f">sort</span>({ _id: <span class="n">1</span> }).<span class="f">limit</span>(<span class="n">100</span>)
+  <span class="k">if</span> (orders.length === <span class="n">0</span>) <span class="k">break</span>
+  <span class="k">for</span> (<span class="k">const</span> order <span class="k">of</span> orders) <span class="k">await</span> <span class="f">sendInvoice</span>(order)
+  last = orders.<span class="f">at</span>(-<span class="n">1</span>)._id   <span class="c">// your place, in your code</span>
+}</pre></div>
 <p>In our lab we restarted the server in the middle. The normal loop died. This one finished all forty thousand orders.</p>
 
 <aside>

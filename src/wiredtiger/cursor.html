@@ -1,5 +1,5 @@
 <p>Your code goes through every paid order and sends an invoice for each one:</p>
-<pre>for await (const order of Order.find({ status: "paid" })) {
+<pre class="js">for await (const order of Order.find({ status: "paid" })) {
   await sendInvoice(order)   // half a second
 }</pre>
 <p>It sends about seventeen thousand. Then it dies with <code>CursorNotFound</code>. The server is up, and the orders are still there. So what is this cursor, and who lost it?</p>
@@ -32,7 +32,7 @@
 <h2>Keep your own place</h2>
 <p>You could ask for smaller batches, so your loop comes back sooner. That helps with the thirty minutes. But the note still lives in the memory of one server. If that server crashes, the note is gone, even if another server takes over.</p>
 <p>So when the work is slow, keep the place in your code:</p>
-<pre>let last = "000000000000000000000000"   // before the first _id
+<pre class="js">let last = "000000000000000000000000"   // before the first _id
 while (true) {
   const orders = await Order.find({ status: "paid", _id: { $gt: last } })
     .sort({ _id: 1 }).limit(100)

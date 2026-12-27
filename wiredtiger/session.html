@@ -44,10 +44,10 @@
       </nav>
       <div class="prose">
 <p>A customer pays for an order. Your code starts a transaction, updates the order, and calls the payment provider before it commits:</p>
-<pre>session.startTransaction()
-await order.save({ session })
-await payments.charge(order)   // two seconds
-await session.commitTransaction()</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code">session.<span class="f">startTransaction</span>()
+<span class="k">await</span> order.<span class="f">save</span>({ session })
+<span class="k">await</span> payments.<span class="f">charge</span>(order)   <span class="c">// two seconds</span>
+<span class="k">await</span> session.<span class="f">commitTransaction</span>()</pre></div>
 <p>The payment goes through and your code commits. It looks safe. But what was the database holding for you during those two seconds?</p>
 
 <h2 id="part-1">A desk in a shared office</h2>

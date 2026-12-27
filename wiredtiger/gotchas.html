@@ -99,11 +99,11 @@
 <p>Back to our customer. WiredTiger checks what you write for conflicts, and not what you read.</p>
 <p>Each payment had its own snapshot, and in both the total was $100. So both said yes. Then one took the money from the first wallet, and the other from the second. A conflict needs two writers on the same document, and these never met. This is called <b>write skew</b>.</p>
 <p>The fix is to make them meet. Keep the total in one document, and put the check inside the write:</p>
-<pre>const { matchedCount } = await customers.updateOne(
-  { _id, total: { $gte: 100 } },
-  { $inc: { total: -100 } },
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">const</span> { matchedCount } = <span class="k">await</span> customers.<span class="f">updateOne</span>(
+  { _id, total: { $gte: <span class="n">100</span> } },
+  { $inc: { total: -<span class="n">100</span> } },
   { session })
-if (!matchedCount) return "refused"</pre>
+<span class="k">if</span> (!matchedCount) <span class="k">return</span> <span class="s">"refused"</span></pre></div>
 <p>Now both payments need the same document. One wins. The other starts over, sees zero, and is refused. With 200 customers and two payments each:</p>
 <table>
   <thead><tr><th scope="col">The code</th><th scope="col">Payments accepted</th><th scope="col">Customers below zero</th></tr></thead>

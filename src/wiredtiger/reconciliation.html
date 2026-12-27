@@ -1,5 +1,5 @@
 <p>Your shop needs disk space, so you delete half of the orders:</p>
-<pre>await Order.deleteMany({ createdAt: { $lt: lastYear } })</pre>
+<pre class="js">await Order.deleteMany({ createdAt: { $lt: lastYear } })</pre>
 <p>In the last lesson we did that on a single server, and the file kept its size. This time it's a replica set, like most databases in production. Before the delete, the file had 114 MB. After it, 173. You deleted half of your orders, and the file got bigger. Why would the engine write more, when you asked for less?</p>
 
 <h2>A clean print</h2>

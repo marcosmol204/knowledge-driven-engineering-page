@@ -21,6 +21,13 @@ h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; letter-spacing: -
 ul, ol { list-style: none; padding: 0 }
 pre { overflow-x: auto; padding: 1rem 1.2rem; border-radius: 8px; background: var(--soft); font: .85rem/1.7 var(--mono) }
 code { font-family: var(--mono); font-size: .9em }
+/* Code: a frame with the language on top. Output is a plain grey <pre> */
+.code { border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
+.code p { max-width: none; margin: 0; padding: .4rem 1.2rem; border-bottom: 1px solid var(--line); background: var(--soft); color: var(--muted); font-size: .8rem; line-height: 1.5 }
+.code pre { margin: 0; border-radius: 0; background: #fff; color: var(--ink) }
+.code pre:focus-visible { outline-offset: -3px }
+.code .k { color: #0069c8 } .code .s { color: #22723f } .code .f { color: #7a4ba0 } .code .n { color: #b04a00 } .code .c { color: var(--muted) }
+.note + .code { margin-top: 1rem }
 :not(pre) > code { padding: .15em .35em; border-radius: 4px; background: #efeeeb }
 .wrap { padding-inline: var(--gutter) }
 .lead { max-width: 38rem; margin-top: 1.1rem; font-size: 1.125rem; color: var(--muted) }
@@ -63,10 +70,9 @@ footer p { margin-top: .75rem }
 .hero .wrap > * { min-width: 0 }
 .hero .links { margin-top: 1.5rem }
 .sim { padding: 1.5rem; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgb(0 0 0 / .05) }
-.sim-code { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem }
-.sim-code code { padding: 0; background: none; color: var(--title) }
-.sim-code span { color: var(--muted); font-size: .9rem }
-.sim ul { margin: 1.1rem -1.5rem 0; border-bottom: 1px solid var(--line) }
+.sim .code { margin: -1.5rem -1.5rem 0; border: 0; border-radius: 11px 11px 0 0 }
+.sim .code p, .sim .code pre { padding-inline: 1.5rem }
+.sim ul { margin: 0 -1.5rem; border-bottom: 1px solid var(--line) }
 .sim li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 1.5rem; border-top: 1px solid var(--line); transition: background .35s }
 .sim b { font-weight: 600; color: var(--title) }
 .sim small { margin-left: .35rem; font-size: .875rem; font-weight: 400; color: var(--muted) }
@@ -174,10 +180,10 @@ h2 a:hover, h3 a:hover { text-decoration: underline }
 .prose > p, .prose > h2, .prose > ul, .prose > .steps { max-width: 40rem }
 .prose > h2 { margin-top: var(--between); font-size: 1.5rem }
 .prose > h2 + * { margin-top: .7rem }
-.prose > pre, .prose > figure, .prose > table { margin-block: var(--around) }
-.prose > p + pre { margin-top: 1.25rem }
+.prose > pre, .prose > .code, .prose > figure, .prose > table { margin-block: var(--around) }
+.prose > p + pre, .prose > p + .code { margin-top: 1.25rem }
 .prose pre { padding: 1.1rem 1.3rem; font-size: .9rem }
-@media (max-width: 639px) { .prose pre { white-space: pre-wrap; overflow-wrap: anywhere } }
+@media (max-width: 639px) { .prose pre, .code pre { white-space: pre-wrap; overflow-wrap: anywhere } .code .c { display: inline-block } .sim .code pre { font-size: .8rem } }
 .prose :not(pre) > code { overflow-wrap: anywhere }
 .prose figcaption { max-width: 40rem; margin-top: .8rem; color: var(--muted); font-size: 1rem; line-height: 1.5 }
 .prose .steps { padding-left: 1.4rem }

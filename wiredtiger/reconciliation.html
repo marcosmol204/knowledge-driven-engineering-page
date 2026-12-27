@@ -43,7 +43,7 @@
       </nav>
       <div class="prose">
 <p>Your shop needs disk space, so you delete half of the orders:</p>
-<pre>await Order.deleteMany({ createdAt: { $lt: lastYear } })</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">await</span> Order.<span class="f">deleteMany</span>({ createdAt: { $lt: lastYear } })</pre></div>
 <p>In the last lesson we did that on a single server, and the file kept its size. This time it's a replica set, like most databases in production. Before the delete, the file had 114 MB. After it, 173. You deleted half of your orders, and the file got bigger. Why would the engine write more, when you asked for less?</p>
 
 <h2 id="part-1">A clean print</h2>

@@ -43,8 +43,8 @@
       </nav>
       <div class="prose">
 <p>Your shop has ten thousand orders. A report counts the pending ones, then the paid ones:</p>
-<pre>const pending = await Order.countDocuments({ status: "pending" })  // 9,970
-const paid = await Order.countDocuments({ status: "paid" })        // 4,106</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">const</span> pending = <span class="k">await</span> Order.<span class="f">countDocuments</span>({ status: <span class="s">"pending"</span> })  <span class="c">// 9,970</span>
+<span class="k">const</span> paid = <span class="k">await</span> Order.<span class="f">countDocuments</span>({ status: <span class="s">"paid"</span> })        <span class="c">// 4,106</span></pre></div>
 <p>The total is 14,076. There's no bug in the code, and nothing is wrong with the data. Between the two counts, about four thousand customers paid, and each of their orders was counted twice: as pending, and then as paid.</p>
 <p>The report looked at two different moments. How can it see just one, while the shop keeps moving?</p>
 

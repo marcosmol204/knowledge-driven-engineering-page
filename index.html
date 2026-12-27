@@ -30,7 +30,10 @@
         <div class="links"><a class="button" href="https://youtu.be/sF6qJaogKNo">Watch the first video</a> <a href="courses/">See all courses</a></div>
       </div>
       <div class="sim" data-step="0">
-        <p class="sim-code"><code>await order.save()</code> <span>Confirmed</span></p>
+        <div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">const</span> order = <span class="k">await</span> Order.<span class="f">findById</span>(id)
+<span class="k">await</span> payments.<span class="f">charge</span>(order)
+order.status = <span class="s">"paid"</span>
+<span class="k">await</span> order.<span class="f">save</span>()   <span class="c">// confirmed</span></pre></div>
         <ul>
           <li class="sim-ram"><b>Memory</b> <span class="order">paid</span></li>
           <li class="sim-journal"><b>Journal <small>on disk</small></b> <span class="order">paid</span></li>

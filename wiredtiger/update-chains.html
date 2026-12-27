@@ -44,8 +44,8 @@
       </nav>
       <div class="prose">
 <p>After every payment, your code adds one to a counter, the orders paid today:</p>
-<pre>await order.save()
-await Stats.updateOne({ _id: "today" }, { $inc: { paid: 1 } })</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">await</span> order.<span class="f">save</span>()
+<span class="k">await</span> Stats.<span class="f">updateOne</span>({ _id: <span class="s">"today"</span> }, { $inc: { paid: <span class="n">1</span> } })</pre></div>
 <p>It's one tiny update. We sent twenty thousand payments, five hundred at a time. The counter was right, but MongoDB had to start over more than forty thousand times. Why?</p>
 
 <h2 id="part-1">Notes on a page</h2>
@@ -68,8 +68,8 @@ await Stats.updateOne({ _id: "today" }, { $inc: { paid: 1 } })</pre>
 <h2 id="part-5">More tops, not more servers</h2>
 <p>Every payment wants its note on top of the same stack, and only one at a time can have it. More instances of your backend only add writers: when we went from five to ten, each with its own payments, we got even more conflicts.</p>
 <p>What helps is more stacks. Keep a hundred counters, let each payment pick one at random, and add them up when you need the total:</p>
-<pre>const n = Math.floor(Math.random() * 100)
-await Stats.updateOne({ _id: "today-" + n }, { $inc: { paid: 1 } })</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">const</span> n = Math.<span class="f">floor</span>(Math.<span class="f">random</span>() * <span class="n">100</span>)
+<span class="k">await</span> Stats.<span class="f">updateOne</span>({ _id: <span class="s">"today-"</span> + n }, { $inc: { paid: <span class="n">1</span> } })</pre></div>
 <table>
   <thead><tr><th scope="col">20,000 payments, 500 at a time</th><th scope="col">Write conflicts</th></tr></thead>
   <tbody>

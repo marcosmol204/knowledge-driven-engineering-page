@@ -44,7 +44,7 @@
       </nav>
       <div class="prose">
 <p>Your shop's backend runs five instances. Each one keeps a pool of up to a hundred connections to the same MongoDB server. A customer opens an order, and your code runs one line:</p>
-<pre>const order = await Order.findById(id)</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">const</span> order = <span class="k">await</span> Order.<span class="f">findById</span>(id)</pre></div>
 <p>On a busy day that can mean five hundred open connections. How many of them reach WiredTiger, the engine that stores the data?</p>
 
 <h2 id="part-1">Follow one findById</h2>

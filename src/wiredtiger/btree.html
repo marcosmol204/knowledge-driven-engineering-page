@@ -1,5 +1,5 @@
 <p>The shop has a million orders, and a customer asks about one of them. Your code can look for it in two ways:</p>
-<pre>await Order.findById(id)               // reads 1 order
+<pre class="js">await Order.findById(id)               // reads 1 order
 await Order.findOne({ trackingCode })  // reads 500,000 orders</pre>
 <p>Same collection, same order. So what does the ID have that the tracking code doesn't?</p>
 

@@ -44,8 +44,8 @@
       </nav>
       <div class="prose">
 <p>The shop has a million orders, and a customer asks about one of them. Your code can look for it in two ways:</p>
-<pre>await Order.findById(id)               // reads 1 order
-await Order.findOne({ trackingCode })  // reads 500,000 orders</pre>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">await</span> Order.<span class="f">findById</span>(id)               <span class="c">// reads 1 order</span>
+<span class="k">await</span> Order.<span class="f">findOne</span>({ trackingCode })  <span class="c">// reads 500,000 orders</span></pre></div>
 <p>Same collection, same order. So what does the ID have that the tracking code doesn't?</p>
 
 <h2 id="part-1">Signposts</h2>
