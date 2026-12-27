@@ -7,14 +7,13 @@ import os
 import re
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-YT="https://www.youtube.com/@KnowledgeDrivenEngineering"; IG="https://www.instagram.com/knowledge.driven.engineering/"
+YT="https://www.youtube.com/@KnowledgeDrivenEngineering"
 GH="https://github.com/marcosmol204/knowledge-driven-engineering-page"; LABS=GH+"/tree/main/wiredtiger/labs"
 PL="https://www.youtube.com/playlist?list=PLewcTXHv__l4"
 ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E"
 CUR=' aria-current="page"'
 MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>'
 YTI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg>'
-IGI='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg>'
 # A course's icon takes its colour from the course's class in style.css
 def icon(shape): return f'<svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/>{shape}</svg>'
 WT=icon('<rect x="7" y="7" width="18" height="11" rx="2" fill="#fff"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/>')
@@ -42,7 +41,6 @@ def page(path,title,desc,body,root,here="",course=""):
   <nav aria-label="Main">
 {nav}
     <a class="icon" href="{YT}" aria-label="YouTube">{YTI}</a>
-    <a class="icon" href="{IG}" aria-label="Instagram">{IGI}</a>
   </nav>
 </header>
 <main>
@@ -51,7 +49,6 @@ def page(path,title,desc,body,root,here="",course=""):
 <footer class="wrap">
   <nav class="links" aria-label="Footer">
     <a href="{YT}">YouTube</a>
-    <a href="{IG}">Instagram</a>
     <a href="{GH}">GitHub</a>
   </nav>
   <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
@@ -198,7 +195,6 @@ WiredTiger sessions: 124</pre>
     <h2 id="follow">Follow along</h2>
     <div class="cards follow">
       <a href="{YT}">{YTI}<span><b>YouTube</b>The full lessons, in course order</span></a>
-      <a href="{IG}">{IGI}<span><b>Instagram</b>One question, one minute</span></a>
     </div>
   </section>
   <script>
