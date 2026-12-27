@@ -119,27 +119,10 @@ first=LESSONS[0][3]
 watch_first=f'<a class="button" href="https://youtu.be/{first}">Watch the first video</a>'
 page("index.html","Knowledge Driven Engineering: free courses on engineering internals",
 "Free courses on what happens underneath your code. Start with WiredTiger, the storage engine behind MongoDB: lessons to read and watch, and labs you can run.",f'''
-  <div class="hero">
-    <div class="wrap">
-      <div>
-        <h1>Code is cheap.<br>Decisions aren't.</h1>
-        <p class="lead">Free courses on what happens underneath your code, for backend and fullstack engineers. Watch or read a lesson, then run its lab on your own machine.</p>
-        <div class="links">{watch_first} <a href="courses/">See all courses</a></div>
-      </div>
-      <div class="sim" data-step="0">
-        <pre class="js">const order = await Order.findById(id)
-await payments.charge(order)
-order.status = "paid"
-await order.save()   // confirmed</pre>
-        <ul>
-          <li class="sim-ram"><b>Memory</b> <span class="order">paid</span></li>
-          <li class="sim-journal"><b>Journal <small>on disk</small></b> <span class="order">paid</span></li>
-          <li><b>Data file <small>on disk</small></b> <span class="order old">pending</span></li>
-        </ul>
-        <p class="sim-say" role="status">MongoDB confirmed a payment. Its data file hasn't caught up yet.</p>
-        <div class="links"><button class="button" type="button" hidden>Crash the server</button> <a href="wiredtiger/#labs">Run it yourself</a></div>
-      </div>
-    </div>
+  <div class="hero wrap">
+    <h1>Code is cheap.<br>Decisions aren't.</h1>
+    <p class="lead">Free courses on what happens underneath your code, for backend and fullstack engineers. Watch or read a lesson, then run its lab on your own machine.</p>
+    <div class="links">{watch_first} <a href="courses/">See all courses</a></div>
   </div>
 
   <section class="wrap" aria-labelledby="courses">
@@ -208,24 +191,7 @@ WiredTiger sessions: 124</pre>
     <div class="cards follow">
       <a href="{YT}">{YTI}<span><b>YouTube</b>The full lessons, in course order</span></a>
     </div>
-  </section>
-  <script>
-    // Without JavaScript the first picture stays, with the link to the answer.
-    const sim = document.querySelector(".sim"), button = sim.querySelector("button")
-    const steps = [
-      ["paid", sim.querySelector(".sim-say").textContent, "Crash the server"],
-      ["gone", "Everything in memory is gone, and the data file says pending. Is the payment lost?", "Restart MongoDB"],
-      ["paid", "Still paid. MongoDB read the journal and brought the payment back.", "Start over"],
-    ]
-    button.hidden = false
-    button.addEventListener("click", () => {{
-      const step = sim.dataset.step = (+sim.dataset.step + 1) % steps.length
-      const [memory, say, next] = steps[step]
-      sim.querySelector(".sim-ram .order").textContent = memory
-      sim.querySelector(".sim-say").textContent = say
-      button.textContent = next
-    }})
-  </script>''',"")
+  </section>''',"")
 
 page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a free course",
 "A free course on WiredTiger, the storage engine inside MongoDB: twelve core concepts to read or watch, and labs you can run.",f'''

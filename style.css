@@ -64,26 +64,10 @@ footer p { margin-top: .75rem }
 .cover + .wrap h1 { margin-top: 1rem }
 .head .links { margin-top: 1.5rem }
 
-/* Landing: one payment going through a crash */
+/* Landing */
 .hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2rem, 4vw, 3rem) }
-.hero > .wrap { display: grid; gap: 3rem 4rem; align-items: center }
-.hero .wrap > * { min-width: 0 }
 .hero .links { margin-top: 1.5rem }
-.sim { padding: 1.5rem; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgb(0 0 0 / .05) }
-.sim .code { margin: -1.5rem -1.5rem 0; border: 0; border-radius: 11px 11px 0 0 }
-.sim .code p, .sim .code pre { padding-inline: 1.5rem }
-.sim ul { margin: 0 -1.5rem; border-bottom: 1px solid var(--line) }
-.sim li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 1.5rem; border-top: 1px solid var(--line); transition: background .35s }
-.sim b { font-weight: 600; color: var(--title) }
-.sim small { margin-left: .35rem; font-size: .875rem; font-weight: 400; color: var(--muted) }
-.order, .tag { display: inline-block; padding: .1rem .55rem; border-radius: 5px; background: var(--tint); color: var(--strong); font-size: .875rem; font-weight: 600 }
-.order.old { background: #fdecc8; color: var(--ink) }
-.sim-say { min-height: 3.2em; margin-top: 1.25rem }
-.hero .sim .links { margin-top: 1rem }
-[data-step="1"] .sim-ram b { color: var(--muted); font-weight: 400 }
-[data-step="1"] .sim-ram .order { background: none; color: var(--muted); font-weight: 400 }
-[data-step="2"] .sim-journal { background: var(--tint) }
-@media (min-width: 900px) { .hero > .wrap { grid-template-columns: 1.1fr 1fr } }
+.tag { display: inline-block; padding: .1rem .55rem; border-radius: 5px; background: var(--tint); color: var(--strong); font-size: .875rem; font-weight: 600 }
 
 .cards { display: grid; gap: 1rem; margin-top: 1.5rem }
 .cards > * { min-width: 0 }
@@ -183,7 +167,7 @@ h2 a:hover, h3 a:hover { text-decoration: underline }
 .prose > pre, .prose > .code, .prose > figure, .prose > table { margin-block: var(--around) }
 .prose > p + pre, .prose > p + .code { margin-top: 1.25rem }
 .prose pre { padding: 1.1rem 1.3rem; font-size: .9rem }
-@media (max-width: 639px) { .prose pre, .code pre { white-space: pre-wrap; overflow-wrap: anywhere } .code .c { display: inline-block } .sim .code pre { font-size: .8rem } }
+@media (max-width: 639px) { .prose pre, .code pre { white-space: pre-wrap; overflow-wrap: anywhere } .code .c { display: inline-block } }
 .prose :not(pre) > code { overflow-wrap: anywhere }
 .prose figcaption { max-width: 40rem; margin-top: .8rem; color: var(--muted); font-size: 1rem; line-height: 1.5 }
 .prose .steps { padding-left: 1.4rem }
@@ -222,4 +206,4 @@ h2 a:hover, h3 a:hover { text-decoration: underline }
   .flow { flex-direction: row; gap: 1.8rem }
   .flow li + li::before { content: "→"; top: 0; bottom: 0; left: -1.8rem; right: auto; width: 1.8rem; display: grid; place-content: center }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } .sim li { transition: none } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
