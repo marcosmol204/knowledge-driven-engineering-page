@@ -9,7 +9,7 @@ import re
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 YT="https://www.youtube.com/@KnowledgeDrivenEngineering"; IG="https://www.instagram.com/knowledge.driven.engineering/"
 GH="https://github.com/marcosmol204/knowledge-driven-engineering-page"; LABS=GH+"/tree/main/wiredtiger/labs"
-PL="https://www.youtube.com/playlist?list=PLb1sG4WuiRyQ"
+PL="https://www.youtube.com/playlist?list=PLewcTXHv__l4"
 ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E"
 CUR=' aria-current="page"'
 MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>'
