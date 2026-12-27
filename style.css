@@ -62,21 +62,21 @@ footer p { margin-top: .75rem }
 .hero > .wrap { display: grid; gap: 3rem 4rem; align-items: center }
 .hero .wrap > * { min-width: 0 }
 .hero .links { margin-top: 1.5rem }
-.sim { padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgb(0 0 0 / .05) }
-.sim b { display: block; font-size: .875rem; font-weight: 400; color: var(--muted) }
+.sim { padding: 1.5rem; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 18px rgb(0 0 0 / .05) }
 .sim-code { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem }
-.sim-code span { color: var(--strong); font-weight: 600 }
-.sim-ram, .sim-disk > div { padding: .8rem .9rem .9rem; border-radius: 8px; border: 1px solid transparent; background: var(--soft); transition: opacity .35s, border-color .35s, background .35s }
-.sim-ram { margin-top: 1rem }
-.sim-disk { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .6rem }
+.sim-code code { padding: 0; background: none; color: var(--title) }
+.sim-code span { color: var(--muted); font-size: .9rem }
+.sim ul { margin: 1.1rem -1.5rem 0; border-bottom: 1px solid var(--line) }
+.sim li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .7rem 1.5rem; border-top: 1px solid var(--line); transition: background .35s }
+.sim b { font-weight: 600; color: var(--title) }
+.sim small { margin-left: .35rem; font-size: .875rem; font-weight: 400; color: var(--muted) }
 .order, .tag { display: inline-block; padding: .1rem .55rem; border-radius: 5px; background: var(--tint); color: var(--strong); font-size: .875rem; font-weight: 600 }
-.order { margin-top: .4rem }
-.order.old { background: #e6e5e1; color: var(--ink) }
-.sim-say { min-height: 3.2em; margin-top: 1rem }
-.hero .sim .links { margin-top: .75rem }
-[data-step="1"] .sim-ram { border: 1px dashed #a5a39c; background: none }
-[data-step="1"] .sim-ram .order { background: none; padding-inline: 0; color: var(--muted) }
-[data-step="2"] .sim-journal { border-color: var(--accent); background: var(--tint) }
+.order.old { background: #fdecc8; color: var(--ink) }
+.sim-say { min-height: 3.2em; margin-top: 1.25rem }
+.hero .sim .links { margin-top: 1rem }
+[data-step="1"] .sim-ram b { color: var(--muted); font-weight: 400 }
+[data-step="1"] .sim-ram .order { background: none; color: var(--muted); font-weight: 400 }
+[data-step="2"] .sim-journal { background: var(--tint) }
 @media (min-width: 900px) { .hero > .wrap { grid-template-columns: 1.1fr 1fr } }
 
 .cards { display: grid; gap: 1rem; margin-top: 1.5rem }
@@ -216,4 +216,4 @@ h2 a:hover, h3 a:hover { text-decoration: underline }
   .flow { flex-direction: row; gap: 1.8rem }
   .flow li + li::before { content: "→"; top: 0; bottom: 0; left: -1.8rem; right: auto; width: 1.8rem; display: grid; place-content: center }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } .sim-ram, .sim-disk > div { transition: none } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } .sim li { transition: none } }

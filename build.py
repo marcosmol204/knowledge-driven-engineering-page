@@ -119,11 +119,11 @@ page("index.html","Knowledge Driven Engineering: free courses on engineering int
       </div>
       <div class="sim" data-step="0">
         <p class="sim-code"><code>await order.save()</code> <span>Confirmed</span></p>
-        <div class="sim-ram"><b>Memory</b><span class="order">paid</span></div>
-        <div class="sim-disk">
-          <div class="sim-journal"><b>Journal, on disk</b><span class="order">paid</span></div>
-          <div><b>Data file, on disk</b><span class="order old">pending</span></div>
-        </div>
+        <ul>
+          <li class="sim-ram"><b>Memory</b> <span class="order">paid</span></li>
+          <li class="sim-journal"><b>Journal <small>on disk</small></b> <span class="order">paid</span></li>
+          <li><b>Data file <small>on disk</small></b> <span class="order old">pending</span></li>
+        </ul>
         <p class="sim-say" role="status">MongoDB confirmed a payment. Its data file hasn't caught up yet.</p>
         <div class="links"><button class="button" type="button" hidden>Crash the server</button> <a href="wiredtiger/#labs">Run it yourself</a></div>
       </div>
