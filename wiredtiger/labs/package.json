@@ -18,7 +18,8 @@
     "10": "node 10-history-store.js",
     "11": "node 11-checkpoints.js",
     "11:crash": "node 11-crash.js",
-    "12": "node 12-journal.js"
+    "12": "node 12-journal.js",
+    "gotchas": "node 13-gotchas.js"
   },
   "dependencies": {
     "mongoose": "^9.13.6"

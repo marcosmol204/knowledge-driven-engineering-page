@@ -32,6 +32,7 @@ npm run down    # stops MongoDB and deletes the labs' data
 | `npm run 10` | Core Concept #10: History store | Four jobs over the same 20,000 orders. Ten passes with new content grow `WiredTigerHS.wt` by about 250 MB, one pass by 23 MB. A report still reads `pending` |
 | `npm run 11` | Core Concept #11: Checkpoints | The same 130,000 changes on two servers: once a minute, the disk gets about 58 MB. Every five seconds, about 320 MB |
 | `npm run 12` | Core Concept #12: Journal | 300 confirmed payments and a server killed at once: with `j: false` none are left, with `j: true` all 300 |
+| `npm run gotchas` | WiredTiger in Practice: Gotchas | Random IDs that read about 98,000 index pages instead of none, an index that moves its keys on every update, one transaction too big for the cache, and 200 overdrawn customers with no error |
 
 New labs arrive with their videos.
 
@@ -276,6 +277,31 @@ A write with `j: true` waits until its journal record is on disk. With `j: false
 journal sync loses it. This lab syncs the journal every 500 ms instead of the default 100, so the kill lands inside that window: at the
 default, you lose less, and sometimes nothing. It starts its own server on port 27024, and removes it at the end. Try next: remove the
 `--journalCommitInterval` line in `docker-compose.yml` and run it a few times.
+
+## Gotchas
+
+```
+1. Keys are kept in order. 1,500,000 orders, then 200,000 more:
+  random (UUID v4)   index pages read from disk:   98,697   index written:  1,166 MB   index size:   78 MB   took 4.5 s
+  by time (UUID v7)  index pages read from disk:        0   index written:      5 MB   index size:   60 MB   took 0.9 s
+
+2. A key can't be changed in place. 200,000 orders, and 50,000 of them go from pending to paid:
+  4 indexes without status   keys deleted:       0   keys added:       0   written to the indexes:    0 MB
+  4 indexes with status      keys deleted: 199,998   keys added: 200,000   written to the indexes: 1,647 MB
+
+3. Unfinished changes stay in the cache. One updateMany over 200,000 orders of about 2 KB, and a cache of 256 MB:
+  in one transaction      paid:       0   tried 3 times in 21.0 s   WriteConflict: -31800: oldest pinned transaction ID rolled back for eviction
+  1,000 per transaction   paid: 200,000   in 6.9 s
+
+4. Only writes are checked for conflicts. 200 customers with $100 in two wallets, and two payments of $100 at the same time:
+  read, then write         payments accepted: 400   refused:   0   started over: 0   customers below zero: 200
+  check inside the write   payments accepted: 200   refused: 200   started over: 200   customers below zero: 0
+```
+
+It takes about a minute and a half. `npm run gotchas -- 2` runs only the second one. The lab starts its own server, with the smallest cache MongoDB
+allows, 256 MB, so problems that need a lot of data show up with a little. With a bigger cache, you need more data to see 1 to 3; the fourth doesn't
+depend on the cache. In 3, the driver retries the transaction by itself, and the lab stops it after about 12 seconds. A transaction near the limit
+can go through on a later try: with orders of 1 KB, one of ours did. Try next: set `START` to 200_000 in `13-gotchas.js`. Do random IDs still read from disk?
 
 ## If a port is taken
 

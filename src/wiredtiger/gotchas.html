@@ -1,0 +1,75 @@
+<p>A customer has two wallets, with $50 in each. Your rule is simple: the total can't go below zero.</p>
+<p>Two payments of $100 arrive at the same moment. Each one runs in its own transaction, and each one checks the total first. Both go through, with no error and no conflict, and the customer is at minus $100.</p>
+<p>The code used a transaction, and it still went wrong. WiredTiger has rules that your code can't see. Here are four of them, and the last one explains this customer.</p>
+
+<h2>Gotchas you've already met</h2>
+<p>Most lessons in this course had one:</p>
+<ul>
+  <li><a href="connection.html">Connection</a>: a bigger pool doesn't make a busy engine faster.</li>
+  <li><a href="session.html">Session</a>: a slow call inside a transaction blocks the order.</li>
+  <li><a href="cursor.html">Cursor</a>: a loop that stays quiet for thirty minutes dies.</li>
+  <li><a href="btree.html">B-tree</a>: every index adds work to every new order.</li>
+  <li><a href="update-chains.html">Update chains</a>: one shared counter makes writers start over.</li>
+  <li><a href="transactions.html">Transactions</a>: two counts can see two different moments.</li>
+  <li><a href="cache.html">Cache</a>: your writes can end up waiting for a slow disk.</li>
+  <li><a href="blocks.html">Blocks</a>: deleting orders doesn't shrink the file.</li>
+  <li><a href="reconciliation.html">Reconciliation</a>: on a replica set, a big delete can make the file bigger.</li>
+  <li><a href="history-store.html">History store</a>: changing the same orders again and again grows <code>WiredTigerHS.wt</code>.</li>
+  <li><a href="checkpoints.html">Checkpoints</a>: saving every five seconds doesn't make confirmed orders safer.</li>
+  <li><a href="journal.html">Journal</a>: with <code>w: 1</code>, a crash can lose a confirmed write.</li>
+</ul>
+
+<h2>1. Keys are kept in order</h2>
+<p>Every new order also adds a key to the <code>_id</code> index, which is a B-tree. If your IDs grow with time, like MongoDB's own ObjectId, the new key goes at the end: the same page, again and again.</p>
+<p>A random UUID can land anywhere, so every new order may need a different page. When the index is bigger than the memory it gets, that page has to come from disk. We saved 1,500,000 orders, and then 200,000 more:</p>
+<table>
+  <thead><tr><th scope="col">The IDs</th><th scope="col">Index pages read from disk</th></tr></thead>
+  <tbody>
+    <tr><td>Random (UUID v4)</td><td>98,697</td></tr>
+    <tr><td>Growing with time (UUID v7)</td><td>0</td></tr>
+  </tbody>
+</table>
+<p>The lab uses the smallest cache MongoDB allows, 256 MB, so this shows up early. On a bigger server you need more orders to feel it. Use ObjectId, and if you need a UUID, pick version 7: it starts with the time.</p>
+
+<h2>2. A key can't be changed in place</h2>
+<p>An order goes from pending to paid, and you have an index on the status. In that index the status is part of the key, and the key decides the place. So WiredTiger can't edit it. It deletes the old key in one place and adds a new one in another, in every index that has the status in it.</p>
+<p>We changed the status of 50,000 orders, twice: once with four indexes that include it, and once with four that don't.</p>
+<table>
+  <thead><tr><th scope="col">Four indexes</th><th scope="col">Keys deleted</th><th scope="col">Keys added</th><th scope="col">Written to the indexes</th></tr></thead>
+  <tbody>
+    <tr><td>With the status</td><td>199,998</td><td>200,000</td><td>1,647 MB</td></tr>
+    <tr><td>Without it</td><td>0</td><td>0</td><td>0 MB</td></tr>
+  </tbody>
+</table>
+<p>An index costs more when its field keeps changing. Before you add the status to one more index, ask which query really needs it.</p>
+
+<h2>3. Unfinished changes stay in the cache</h2>
+<p>A note from an unfinished transaction isn't printed. It stays in memory, and waits. That's fine for one order. When one transaction changes all of them, the notes pile up and none can leave, until the cache has no room to work. Then WiredTiger cancels the transaction to get its memory back.</p>
+<p>One <code>updateMany</code> over 200,000 orders of about 2 KB, in one transaction, ended like this:</p>
+<pre>WriteConflict: oldest pinned transaction ID rolled back for eviction</pre>
+<p>The driver is allowed to retry that error, so it did: three times, and no order was paid. Then we did 1,000 orders per transaction, and all 200,000 went through in about seven seconds.</p>
+<p>How big is too big depends on your cache. Keep each transaction small, and make each group safe to repeat. If the job stops halfway, run it again.</p>
+
+<h2>4. Only writes are checked</h2>
+<p>Back to our customer. WiredTiger checks what you write for conflicts, and not what you read.</p>
+<p>Each payment had its own snapshot, and in both the total was $100. So both said yes. Then one took the money from the first wallet, and the other from the second. A conflict needs two writers on the same document, and these never met. This is called <b>write skew</b>.</p>
+<p>The fix is to make them meet. Keep the total in one document, and put the check inside the write:</p>
+<pre>const { matchedCount } = await customers.updateOne(
+  { _id, total: { $gte: 100 } },
+  { $inc: { total: -100 } },
+  { session })
+if (!matchedCount) return "refused"</pre>
+<p>Now both payments need the same document. One wins. The other starts over, sees zero, and is refused. With 200 customers and two payments each:</p>
+<table>
+  <thead><tr><th scope="col">The code</th><th scope="col">Payments accepted</th><th scope="col">Customers below zero</th></tr></thead>
+  <tbody>
+    <tr><td>Read the wallets, then write</td><td>400</td><td>200</td></tr>
+    <tr><td>Check inside the write</td><td>200</td><td>0</td></tr>
+  </tbody>
+</table>
+
+<aside>
+  <h2>The decision: four questions for your next code review</h2>
+  <p>Do my IDs grow with time? Does this index hold a field that keeps changing? How much can one transaction change? And what did I only read, that somebody else could be changing right now?</p>
+  <p>The first three cost you time, or give you an error. The last one gives you only wrong data, so start there.</p>
+</aside>

@@ -89,6 +89,18 @@ services:
       interval: 1s
       timeout: 10s
       retries: 60
+  # The gotchas lab's server, started only by that lab: a replica set of one, with the smallest cache MongoDB allows, so it fills up fast.
+  gotchas:
+    image: mongo:8.0
+    profiles: ["gotchas"]
+    command: ["--replSet", "rs0", "--wiredTigerCacheSizeGB", "0.25"]
+    ports: ["127.0.0.1:${GOTCHAS_PORT:-27025}:27017"]
+    healthcheck:
+      test: |
+        mongosh --quiet --eval 'try { rs.status() } catch { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] }) }; if (!db.hello().isWritablePrimary) quit(1)'
+      interval: 1s
+      timeout: 10s
+      retries: 60
 volumes:
   data:
   replica:

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gotchas: Your transaction worked. Why is the customer overdrawn?</title>
+<meta name="description" content="Your transaction worked. Why is the customer overdrawn? In practice in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:title" content="Gotchas: Your transaction worked. Why is the customer overdrawn?">
+<meta property="og:description" content="Your transaction worked. Why is the customer overdrawn? In practice in The Engine Behind MongoDB, a free course on WiredTiger.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "66fa91776c9a4cda9019a39ac35532bd"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="wiredtiger">
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+    <a class="icon" href="https://www.instagram.com/knowledge.driven.engineering/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+  </nav>
+</header>
+<main>
+<article class="lesson">
+    <div class="cover"></div>
+    <header class="wrap">
+      <svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="7" y="7" width="18" height="11" rx="2" fill="#fff"/><rect x="7" y="21" width="18" height="4" rx="2" fill="#fff"/></svg>
+      <p><a href="./">The Engine Behind MongoDB</a>, in practice</p>
+      <h1>Gotchas</h1>
+      <p class="lead">Your transaction worked. Why is the customer overdrawn?</p>
+      <div class="links"><a class="button" href="https://youtu.be/ORgSxb1HU-U">Watch the video (5:24)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/wiredtiger/labs#gotchas">Run the lab</a> <span>4 minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+          <li><a href="#part-1">Gotchas you've already met</a></li>
+          <li><a href="#part-2">1. Keys are kept in order</a></li>
+          <li><a href="#part-3">2. A key can't be changed in place</a></li>
+          <li><a href="#part-4">3. Unfinished changes stay in the cache</a></li>
+          <li><a href="#part-5">4. Only writes are checked</a></li>
+          <li><a href="#part-6">The decision: four questions for your next code review</a></li>
+        </ol>
+      </nav>
+      <div class="prose">
+<p>A customer has two wallets, with $50 in each. Your rule is simple: the total can't go below zero.</p>
+<p>Two payments of $100 arrive at the same moment. Each one runs in its own transaction, and each one checks the total first. Both go through, with no error and no conflict, and the customer is at minus $100.</p>
+<p>The code used a transaction, and it still went wrong. WiredTiger has rules that your code can't see. Here are four of them, and the last one explains this customer.</p>
+
+<h2 id="part-1">Gotchas you've already met</h2>
+<p>Most lessons in this course had one:</p>
+<ul>
+  <li><a href="connection.html">Connection</a>: a bigger pool doesn't make a busy engine faster.</li>
+  <li><a href="session.html">Session</a>: a slow call inside a transaction blocks the order.</li>
+  <li><a href="cursor.html">Cursor</a>: a loop that stays quiet for thirty minutes dies.</li>
+  <li><a href="btree.html">B-tree</a>: every index adds work to every new order.</li>
+  <li><a href="update-chains.html">Update chains</a>: one shared counter makes writers start over.</li>
+  <li><a href="transactions.html">Transactions</a>: two counts can see two different moments.</li>
+  <li><a href="cache.html">Cache</a>: your writes can end up waiting for a slow disk.</li>
+  <li><a href="blocks.html">Blocks</a>: deleting orders doesn't shrink the file.</li>
+  <li><a href="reconciliation.html">Reconciliation</a>: on a replica set, a big delete can make the file bigger.</li>
+  <li><a href="history-store.html">History store</a>: changing the same orders again and again grows <code>WiredTigerHS.wt</code>.</li>
+  <li><a href="checkpoints.html">Checkpoints</a>: saving every five seconds doesn't make confirmed orders safer.</li>
+  <li><a href="journal.html">Journal</a>: with <code>w: 1</code>, a crash can lose a confirmed write.</li>
+</ul>
+
+<h2 id="part-2">1. Keys are kept in order</h2>
+<p>Every new order also adds a key to the <code>_id</code> index, which is a B-tree. If your IDs grow with time, like MongoDB's own ObjectId, the new key goes at the end: the same page, again and again.</p>
+<p>A random UUID can land anywhere, so every new order may need a different page. When the index is bigger than the memory it gets, that page has to come from disk. We saved 1,500,000 orders, and then 200,000 more:</p>
+<table>
+  <thead><tr><th scope="col">The IDs</th><th scope="col">Index pages read from disk</th></tr></thead>
+  <tbody>
+    <tr><td>Random (UUID v4)</td><td>98,697</td></tr>
+    <tr><td>Growing with time (UUID v7)</td><td>0</td></tr>
+  </tbody>
+</table>
+<p>The lab uses the smallest cache MongoDB allows, 256 MB, so this shows up early. On a bigger server you need more orders to feel it. Use ObjectId, and if you need a UUID, pick version 7: it starts with the time.</p>
+
+<h2 id="part-3">2. A key can't be changed in place</h2>
+<p>An order goes from pending to paid, and you have an index on the status. In that index the status is part of the key, and the key decides the place. So WiredTiger can't edit it. It deletes the old key in one place and adds a new one in another, in every index that has the status in it.</p>
+<p>We changed the status of 50,000 orders, twice: once with four indexes that include it, and once with four that don't.</p>
+<table>
+  <thead><tr><th scope="col">Four indexes</th><th scope="col">Keys deleted</th><th scope="col">Keys added</th><th scope="col">Written to the indexes</th></tr></thead>
+  <tbody>
+    <tr><td>With the status</td><td>199,998</td><td>200,000</td><td>1,647 MB</td></tr>
+    <tr><td>Without it</td><td>0</td><td>0</td><td>0 MB</td></tr>
+  </tbody>
+</table>
+<p>An index costs more when its field keeps changing. Before you add the status to one more index, ask which query really needs it.</p>
+
+<h2 id="part-4">3. Unfinished changes stay in the cache</h2>
+<p>A note from an unfinished transaction isn't printed. It stays in memory, and waits. That's fine for one order. When one transaction changes all of them, the notes pile up and none can leave, until the cache has no room to work. Then WiredTiger cancels the transaction to get its memory back.</p>
+<p>One <code>updateMany</code> over 200,000 orders of about 2 KB, in one transaction, ended like this:</p>
+<pre>WriteConflict: oldest pinned transaction ID rolled back for eviction</pre>
+<p>The driver is allowed to retry that error, so it did: three times, and no order was paid. Then we did 1,000 orders per transaction, and all 200,000 went through in about seven seconds.</p>
+<p>How big is too big depends on your cache. Keep each transaction small, and make each group safe to repeat. If the job stops halfway, run it again.</p>
+
+<h2 id="part-5">4. Only writes are checked</h2>
+<p>Back to our customer. WiredTiger checks what you write for conflicts, and not what you read.</p>
+<p>Each payment had its own snapshot, and in both the total was $100. So both said yes. Then one took the money from the first wallet, and the other from the second. A conflict needs two writers on the same document, and these never met. This is called <b>write skew</b>.</p>
+<p>The fix is to make them meet. Keep the total in one document, and put the check inside the write:</p>
+<pre>const { matchedCount } = await customers.updateOne(
+  { _id, total: { $gte: 100 } },
+  { $inc: { total: -100 } },
+  { session })
+if (!matchedCount) return "refused"</pre>
+<p>Now both payments need the same document. One wins. The other starts over, sees zero, and is refused. With 200 customers and two payments each:</p>
+<table>
+  <thead><tr><th scope="col">The code</th><th scope="col">Payments accepted</th><th scope="col">Customers below zero</th></tr></thead>
+  <tbody>
+    <tr><td>Read the wallets, then write</td><td>400</td><td>200</td></tr>
+    <tr><td>Check inside the write</td><td>200</td><td>0</td></tr>
+  </tbody>
+</table>
+
+<aside>
+  <h2 id="part-6">The decision: four questions for your next code review</h2>
+  <p>Do my IDs grow with time? Does this index hold a field that keeps changing? How much can one transaction change? And what did I only read, that somebody else could be changing right now?</p>
+  <p>The first three cost you time, or give you an error. The last one gives you only wrong data, so start there.</p>
+</aside>
+        <p class="checked">Based on the course's scripts, which were checked against the source code of WiredTiger 12.0.0 and MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where" aria-labelledby="where">
+    <h2 id="where">Where you are</h2>
+    <nav class="map" aria-label="Map of the engine">
+    <div class="memory">
+      <a class="part connection" href="connection.html"><span class="n">1</span>Connection</a>
+      <a class="part session" href="session.html"><span class="n">2</span>Session</a>
+      <a class="part cursor" href="cursor.html"><span class="n">3</span>Cursor</a>
+      <a class="part btree" href="btree.html"><span class="n">4</span>B-tree</a>
+      <a class="part update-chains" href="update-chains.html"><span class="n">5</span>Update chains</a>
+      <a class="part transactions" href="transactions.html"><span class="n">6</span>Transactions</a>
+      <a class="part cache" href="cache.html"><span class="n">7</span>Cache</a>
+      <a class="part reconciliation" href="reconciliation.html"><span class="n">9</span>Reconciliation</a>
+      <a class="part checkpoints" href="checkpoints.html"><span class="n">11</span>Checkpoints</a>
+    </div>
+    <div class="disk">
+      <p>On disk</p>
+      <a class="part blocks" href="blocks.html"><span class="n">8</span>Blocks</a>
+      <a class="part history-store" href="history-store.html"><span class="n">10</span>History store</a>
+      <a class="part journal" href="journal.html"><span class="n">12</span>Journal</a>
+    </div>
+  </nav>
+    <nav class="around" aria-label="Lessons">
+      <a rel="prev" href="journal.html"><span>Previous lesson</span><b>Journal</b></a>
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://www.instagram.com/knowledge.driven.engineering/">Instagram</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>

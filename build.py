@@ -73,7 +73,11 @@ LESSONS=[("start","Start here","MongoDB crashed right after a save. Is the order
 ("reconciliation","Reconciliation","You deleted half your orders. Why did the file get bigger?","w1PlDNiM18Y","3:33","#9-reconciliation"),
 ("history-store","History store","Why is WiredTigerHS.wt bigger than your data?","gtvxH95PLks","3:49","#10-the-history-store"),
 ("checkpoints","Checkpoints","Would a save every 5 seconds make your orders safer?","c9t7gfH2FPA","3:47","#11-the-checkpoint"),
-("journal","Journal","The commit returned success. Does it survive a crash?","Y8n0kmfnwnY","3:16","#12-the-journal")]
+("journal","Journal","The commit returned success. Does it survive a crash?","Y8n0kmfnwnY","3:16","#12-the-journal"),
+# After the 12 concepts: WiredTiger in practice
+("gotchas","Gotchas","Your transaction worked. Why is the customer overdrawn?","ORgSxb1HU-U","5:24","#gotchas")]
+CONCEPTS=12
+def place(n): return f"lesson {n} of {CONCEPTS}" if n<=CONCEPTS else "in practice"
 READY=[l for l in LESSONS if os.path.exists(f"src/wiredtiger/{l[0]}.html")]
 def ready(id): return any(l[0]==id for l in READY)
 def link(l,base=""):
@@ -85,7 +89,7 @@ def row(n,l):
     k+=f'<a href="https://youtu.be/{v}" aria-label="Watch {name}, {t}">Watch ({t})</a>' if v else "<span>Video coming</span>"
     if lab:k+=f' <a href="{LABS}{lab}" aria-label="{name} lab">Lab</a>'
     return f'''      <li id="{id}">
-        <span class="n">{n or ""}</span>
+        <span class="n">{n if 0<n<=CONCEPTS else ""}</span>
         <div><h3>{name}</h3><p>{q}</p></div>
         <div class="links">{k}</div>
       </li>'''
@@ -229,7 +233,7 @@ page("wiredtiger/index.html","The Engine Behind MongoDB: WiredTiger Internals, a
 
   <section class="wrap" aria-labelledby="lessons">
     <h2 id="lessons">Lessons</h2>
-    <p class="note">Take them in order: each one builds on the ones before it. The first twelve are ready to read and to watch, each with its lab. The others arrive one by one.</p>
+    <p class="note">Take them in order: each one builds on the ones before it. All twelve are ready to read and to watch, each with its lab. The last lesson puts them into practice.</p>
     <ol class="lessons">
 {j(row(n,l) for n,l in enumerate(LESSONS))}
     </ol>
@@ -354,10 +358,18 @@ crash 1, after 33,419 changes   orders: 50,000   in the index: 50,000</pre>
   w: 1, j: true     300 of 300 still there</pre>
         <p class="links"><a href="{LABS}#12-the-journal">Journal lab on GitHub</a></p>
       </div>
+      <div class="full">
+        <h3>Gotchas</h3>
+        <p>Four rules that code can't see: random IDs, an index on a field that changes, one huge transaction, and two payments that never meet. Run it with <code>npm run gotchas</code>.</p>
+        <pre tabindex="0" aria-label="Output of the Gotchas lab">200 customers with $100, two payments of $100 each at the same time:
+read, then write         accepted: 400   customers below zero: 200
+check inside the write   accepted: 200   customers below zero:   0</pre>
+        <p class="links"><a href="{LABS}#gotchas">Gotchas lab on GitHub</a></p>
+      </div>
     </div>
   </section>''',"../",course="wiredtiger")
 
-names=" ".join(f'<li>{f"""<a href="{link(l,"../wiredtiger/")}">{l[1]}</a>""" if link(l) else l[1]}</li>' for l in LESSONS[1:])
+names=" ".join(f'<li>{f"""<a href="{link(l,"../wiredtiger/")}">{l[1]}</a>""" if link(l) else l[1]}</li>' for l in LESSONS[1:CONCEPTS+1])
 page("courses/index.html","Courses | Knowledge Driven Engineering",
 "Every Knowledge Driven Engineering course: WiredTiger, the storage engine behind MongoDB, and MongoDB Internals, coming next.",f'''
   <div class="wrap head">
@@ -376,8 +388,10 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
       <div>
         <h3>Core concepts</h3>
         <ol class="names">{names}</ol>
+        <h3>In practice</h3>
+        <ul class="names"><li><a href="../wiredtiger/gotchas.html">Gotchas</a></li></ul>
         <h3>Labs</h3>
-        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li> <li><a href="{LABS}#3-the-cursor">The cursor</a></li> <li><a href="{LABS}#4-the-b-tree">The B-tree</a></li> <li><a href="{LABS}#5-the-update-chain">The update chain</a></li> <li><a href="{LABS}#6-the-transaction">The transaction</a></li> <li><a href="{LABS}#7-the-cache">The cache</a></li> <li><a href="{LABS}#8-the-blocks">The blocks</a></li> <li><a href="{LABS}#9-reconciliation">Reconciliation</a></li> <li><a href="{LABS}#10-the-history-store">The history store</a></li> <li><a href="{LABS}#11-the-checkpoint">The checkpoint</a></li> <li><a href="{LABS}#12-the-journal">The journal</a></li></ul>
+        <ul class="names"><li><a href="{LABS}#0-the-crash">The crash</a></li> <li><a href="{LABS}#1-the-connection">The connection</a></li> <li><a href="{LABS}#2-the-session">The session</a></li> <li><a href="{LABS}#3-the-cursor">The cursor</a></li> <li><a href="{LABS}#4-the-b-tree">The B-tree</a></li> <li><a href="{LABS}#5-the-update-chain">The update chain</a></li> <li><a href="{LABS}#6-the-transaction">The transaction</a></li> <li><a href="{LABS}#7-the-cache">The cache</a></li> <li><a href="{LABS}#8-the-blocks">The blocks</a></li> <li><a href="{LABS}#9-reconciliation">Reconciliation</a></li> <li><a href="{LABS}#10-the-history-store">The history store</a></li> <li><a href="{LABS}#11-the-checkpoint">The checkpoint</a></li> <li><a href="{LABS}#12-the-journal">The journal</a></li> <li><a href="{LABS}#gotchas">Gotchas</a></li></ul>
       </div>
     </article>
     <article class="course mongodb">
@@ -408,12 +422,12 @@ for l in READY:
     if n+1<len(LESSONS):
         to=LESSONS[n+1]; inside=f"<b>{to[1]}</b>{to[2]}"
         around.append(f'<a rel="next" href="{link(to)}"><span>Next lesson{"" if ready(to[0]) else ", on YouTube"}</span>{inside}</a>' if link(to) else f'<p><span>Next lesson, coming soon</span>{inside}</p>')
-    page(f"wiredtiger/{id}.html",f"{name}: {q}" if n else f"{name}: The Engine Behind MongoDB",f"{q} {'Lesson '+str(n)+' of 12' if n else 'The first lesson'} in The Engine Behind MongoDB, a free course on WiredTiger.",f'''
+    page(f"wiredtiger/{id}.html",f"{name}: {q}" if n else f"{name}: The Engine Behind MongoDB",f"{q} {place(n).capitalize() if n else 'The first lesson'} in The Engine Behind MongoDB, a free course on WiredTiger.",f'''
   <article class="lesson">
     {COVER}
     <header class="wrap">
       {WT}
-      <p><a href="./">The Engine Behind MongoDB</a>{f", lesson {n} of 12" if n else ""}</p>
+      <p><a href="./">The Engine Behind MongoDB</a>{f", {place(n)}" if n else ""}</p>
       <h1>{name}</h1>
       <p class="lead">{q}</p>
       <div class="links">{links} <span>{minutes} minute read</span></div>
