@@ -10,9 +10,9 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 YT="https://www.youtube.com/@KnowledgeDrivenEngineering"
 GH="https://github.com/marcosmol204/knowledge-driven-engineering-page"; LABS=GH+"/tree/main/wiredtiger/labs"
 PL="https://www.youtube.com/playlist?list=PLewcTXHv__l4"
-ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cpath d='M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E"
+ICON="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3.5'%3E%3Cpath d='m15 14.5 7 9.5'/%3E%3Cpath d='M21.5 8 11 18.5' stroke='%2362aef0'/%3E%3Cpath d='M11 8v16'/%3E%3C/g%3E%3C/svg%3E"
 CUR=' aria-current="page"'
-MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><path d="M11 8v16M21.5 8 11 18.5M15 14.5l7 9.5" fill="none" stroke="#fff" stroke-width="3.5"/></svg>'
+MARK='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><g fill="none" stroke="#fff" stroke-width="3.5"><path d="m15 14.5 7 9.5"/><path d="M21.5 8 11 18.5" stroke="#62aef0"/><path d="M11 8v16"/></g></svg>'
 YTI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg>'
 # A course's icon takes its colour from the course's class in style.css
 def icon(shape): return f'<svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/>{shape}</svg>'
