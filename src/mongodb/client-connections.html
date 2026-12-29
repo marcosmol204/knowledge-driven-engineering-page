@@ -1,0 +1,38 @@
+<p>Everything in MongoDB starts the same way: your server connects to it. Then a customer opens their orders, and your code runs one query:</p>
+<pre class="js">await Order.find({ customer: 7 })</pre>
+<p>On sale day your shop runs fifty copies of that server, and that can mean five thousand connections to one database. What does each one cost MongoDB? And would more of them make your shop faster?</p>
+
+<h2>A connection and its worker</h2>
+<p>When your server starts, its driver connects to <code>mongod</code>, the MongoDB server. For each connection it accepts, <code>mongod</code> starts a thread: a worker that serves only that connection, and waits for your first query.</p>
+<p>The driver keeps its open connections in a pool and borrows a free one for your query. The worker runs it, sends the answer and waits again. Only then does the connection go back to the pool: one connection, one request at a time. If none is free, the driver opens another one, up to a hundred by default.</p>
+
+<h2>What an open connection costs</h2>
+<p>You may have heard that each connection takes a megabyte of memory. That is what the server reserves for the worker's stack, not what it uses. We opened 5,000 connections, ran a query on every one of them, and each took about 130 KB, around 640 MB together.</p>
+<pre>50 instances, one findById each  5103 connections  52 active  5151 threads  844 MB  129 KB each</pre>
+<p>There is also a limit. The default says one million connections, but at startup <code>mongod</code> lowers it to what the machine can handle. With the open file limit of MongoDB's own Linux packages, it becomes 25,600.</p>
+
+<h2>What a busy connection costs</h2>
+<p>An open connection mostly waits. So we gave them all work: a server with two cores, and a thousand searches at once, each one reading all 20,000 orders because there is no index. A pool of 10 and a pool of 100 ran at almost the same speed.</p>
+<pre>pool   10     570 a second   the other instance's findById    0.8 ms   cores busy 2.0
+pool  100     570 a second   the other instance's findById    5.1 ms   cores busy 2.0</pre>
+<p>Ten connections were already enough to fill both cores, and more connections don't bring more cores. Every instance has its own pool, but they all share the server's cores. A bigger pool only moves the line: with ten, requests wait in your app; with a hundred, they wait inside MongoDB. And there everybody waits. Another instance reading one order by its ID took at least five times longer next to the bigger pool.</p>
+
+<aside>
+  <h2>The decision: how big should the pool be?</h2>
+  <p>A small pool is not always better. With requests that only wait, as for a disk, going from two connections to ten was about five times faster. So count the requests in progress at once: requests per second, times the seconds each one takes.</p>
+  <p>One instance sending 500 requests a second, each taking 10 milliseconds, has 5 connections in use on average, not 100. Leave some room for busy moments, then multiply by every instance you run, because the server pays for all of them.</p>
+  <p>If requests wait for a connection, look at the server first. Free cores: raise the pool. Full cores: a bigger pool won't help, fix the queries.</p>
+</aside>
+
+<h2>The settings and their defaults</h2>
+<table>
+  <thead><tr><th scope="col">Setting</th><th scope="col">Default (MongoDB 8.0.40, Node.js driver 7.9.1)</th></tr></thead>
+  <tbody>
+    <tr><td><code>maxPoolSize</code></td><td>100 for each client and server</td></tr>
+    <tr><td><code>minPoolSize</code></td><td>0: connections open when needed</td></tr>
+    <tr><td><code>maxConnecting</code></td><td>2 opening at a time</td></tr>
+    <tr><td><code>waitQueueTimeoutMS</code></td><td>0: a request waits for a connection with no time limit</td></tr>
+    <tr><td><code>net.maxIncomingConnections</code></td><td>1,000,000, lowered at startup to fit the machine</td></tr>
+  </tbody>
+</table>
+<p>Measured on one server held to two cores, without TLS or users. Your numbers will differ.</p>

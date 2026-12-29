@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client connections: What does each client connection cost MongoDB?</title>
+<meta name="description" content="What does each client connection cost MongoDB? A lesson of Really Understand MongoDB, a free MongoDB course.">
+<meta property="og:title" content="Client connections: What does each client connection cost MongoDB?">
+<meta property="og:description" content="What does each client connection cost MongoDB? A lesson of Really Understand MongoDB, a free MongoDB course.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3.5'%3E%3Cpath d='m15 14.5 7 9.5'/%3E%3Cpath d='M21.5 8 11 18.5' stroke='%2362aef0'/%3E%3Cpath d='M11 8v16'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "66fa91776c9a4cda9019a39ac35532bd"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="mongodb">
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><g fill="none" stroke="#fff" stroke-width="3.5"><path d="m15 14.5 7 9.5"/><path d="M21.5 8 11 18.5" stroke="#62aef0"/><path d="M11 8v16"/></g></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+  </nav>
+</header>
+<main>
+<article class="lesson">
+    <div class="cover"></div>
+    <header class="wrap">
+      <svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M13 8c-3 0-3 1.5-3 4s-.5 4-3 4c2.5 0 3 1.5 3 4s0 4 3 4M19 8c3 0 3 1.5 3 4s.5 4 3 4c-2.5 0-3 1.5-3 4s0 4-3 4"/></svg>
+      <p><a href="./">Really Understand MongoDB</a>, concept 1 of 35</p>
+      <h1>Client connections</h1>
+      <p class="lead">What does each client connection cost MongoDB?</p>
+      <div class="links"><a class="button" href="https://youtu.be/rbfBlPqLec4">Watch the video (3:31)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/mongodb/labs#1-client-connections">Run the lab</a> <span>3 minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+          <li><a href="#part-1">A connection and its worker</a></li>
+          <li><a href="#part-2">What an open connection costs</a></li>
+          <li><a href="#part-3">What a busy connection costs</a></li>
+          <li><a href="#part-4">The decision: how big should the pool be?</a></li>
+          <li><a href="#part-5">The settings and their defaults</a></li>
+        </ol>
+      </nav>
+      <div class="prose">
+<p>Everything in MongoDB starts the same way: your server connects to it. Then a customer opens their orders, and your code runs one query:</p>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">await</span> Order.<span class="f">find</span>({ customer: <span class="n">7</span> })</pre></div>
+<p>On sale day your shop runs fifty copies of that server, and that can mean five thousand connections to one database. What does each one cost MongoDB? And would more of them make your shop faster?</p>
+
+<h2 id="part-1">A connection and its worker</h2>
+<p>When your server starts, its driver connects to <code>mongod</code>, the MongoDB server. For each connection it accepts, <code>mongod</code> starts a thread: a worker that serves only that connection, and waits for your first query.</p>
+<p>The driver keeps its open connections in a pool and borrows a free one for your query. The worker runs it, sends the answer and waits again. Only then does the connection go back to the pool: one connection, one request at a time. If none is free, the driver opens another one, up to a hundred by default.</p>
+
+<h2 id="part-2">What an open connection costs</h2>
+<p>You may have heard that each connection takes a megabyte of memory. That is what the server reserves for the worker's stack, not what it uses. We opened 5,000 connections, ran a query on every one of them, and each took about 130 KB, around 640 MB together.</p>
+<pre>50 instances, one findById each  5103 connections  52 active  5151 threads  844 MB  129 KB each</pre>
+<p>There is also a limit. The default says one million connections, but at startup <code>mongod</code> lowers it to what the machine can handle. With the open file limit of MongoDB's own Linux packages, it becomes 25,600.</p>
+
+<h2 id="part-3">What a busy connection costs</h2>
+<p>An open connection mostly waits. So we gave them all work: a server with two cores, and a thousand searches at once, each one reading all 20,000 orders because there is no index. A pool of 10 and a pool of 100 ran at almost the same speed.</p>
+<pre>pool   10     570 a second   the other instance's findById    0.8 ms   cores busy 2.0
+pool  100     570 a second   the other instance's findById    5.1 ms   cores busy 2.0</pre>
+<p>Ten connections were already enough to fill both cores, and more connections don't bring more cores. Every instance has its own pool, but they all share the server's cores. A bigger pool only moves the line: with ten, requests wait in your app; with a hundred, they wait inside MongoDB. And there everybody waits. Another instance reading one order by its ID took at least five times longer next to the bigger pool.</p>
+
+<aside>
+  <h2 id="part-4">The decision: how big should the pool be?</h2>
+  <p>A small pool is not always better. With requests that only wait, as for a disk, going from two connections to ten was about five times faster. So count the requests in progress at once: requests per second, times the seconds each one takes.</p>
+  <p>One instance sending 500 requests a second, each taking 10 milliseconds, has 5 connections in use on average, not 100. Leave some room for busy moments, then multiply by every instance you run, because the server pays for all of them.</p>
+  <p>If requests wait for a connection, look at the server first. Free cores: raise the pool. Full cores: a bigger pool won't help, fix the queries.</p>
+</aside>
+
+<h2 id="part-5">The settings and their defaults</h2>
+<table>
+  <thead><tr><th scope="col">Setting</th><th scope="col">Default (MongoDB 8.0.40, Node.js driver 7.9.1)</th></tr></thead>
+  <tbody>
+    <tr><td><code>maxPoolSize</code></td><td>100 for each client and server</td></tr>
+    <tr><td><code>minPoolSize</code></td><td>0: connections open when needed</td></tr>
+    <tr><td><code>maxConnecting</code></td><td>2 opening at a time</td></tr>
+    <tr><td><code>waitQueueTimeoutMS</code></td><td>0: a request waits for a connection with no time limit</td></tr>
+    <tr><td><code>net.maxIncomingConnections</code></td><td>1,000,000, lowered at startup to fit the machine</td></tr>
+  </tbody>
+</table>
+<p>Measured on one server held to two cores, without TLS or users. Your numbers will differ.</p>
+        <p class="checked">Based on the course's scripts, which were checked against the source code of MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where">
+    <nav class="around" aria-label="Lessons">
+      <a rel="prev" href="start.html"><span>Previous lesson</span><b>Start here</b></a> <p><span>Next lesson, coming soon</span><b>Operations</b>Your app gave up. Did the query?</p>
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>

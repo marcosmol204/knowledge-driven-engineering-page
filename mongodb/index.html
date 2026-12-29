@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Really Understand MongoDB: a free MongoDB internals course</title>
+<meta name="description" content="A free course on MongoDB for backend engineers, from one server to a sharded cluster: lessons to read and watch, and labs you can run.">
+<meta property="og:title" content="Really Understand MongoDB: a free MongoDB internals course">
+<meta property="og:description" content="A free course on MongoDB for backend engineers, from one server to a sharded cluster: lessons to read and watch, and labs you can run.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3.5'%3E%3Cpath d='m15 14.5 7 9.5'/%3E%3Cpath d='M21.5 8 11 18.5' stroke='%2362aef0'/%3E%3Cpath d='M11 8v16'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "66fa91776c9a4cda9019a39ac35532bd"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="mongodb">
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><g fill="none" stroke="#fff" stroke-width="3.5"><path d="m15 14.5 7 9.5"/><path d="M21.5 8 11 18.5" stroke="#62aef0"/><path d="M11 8v16"/></g></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+  </nav>
+</header>
+<main>
+<div class="cover"></div>
+  <div class="wrap head">
+    <svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M13 8c-3 0-3 1.5-3 4s-.5 4-3 4c2.5 0 3 1.5 3 4s0 4 3 4M19 8c3 0 3 1.5 3 4s.5 4 3 4c-2.5 0-3 1.5-3 4s0 4-3 4"/></svg>
+    <h1>Really Understand MongoDB</h1>
+    <p class="lead">A free course that follows one shop's order from one server to a replica set to a sharded cluster, so you can decide on indexes, write concern, transactions and shard keys.</p>
+    <div class="links"><a class="button" href="https://youtu.be/w2NsxAPhOwM">Watch the first video</a> <a href="https://www.youtube.com/playlist?list=PLZl-hTxba1K8">Playlist on YouTube</a></div>
+  </div>
+
+  <section class="wrap" aria-labelledby="lessons">
+    <h2 id="lessons">Lessons</h2>
+    <p class="note">35 concepts in three parts. The course has just started: the first concept is out.</p>
+    <ol class="lessons">
+      <li id="start">
+        <span class="n"></span>
+        <div><h3>Start here</h3><p>We killed the server right after a sale. Is the order gone?</p></div>
+        <div class="links"><a href="start.html" aria-label="Read Start here">Read</a> <a href="https://youtu.be/w2NsxAPhOwM" aria-label="Watch Start here, 1:50">Watch (1:50)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/mongodb/labs#0-failover" aria-label="Start here lab">Lab</a></div>
+      </li>
+      <li id="client-connections">
+        <span class="n">1</span>
+        <div><h3>Client connections</h3><p>What does each client connection cost MongoDB?</p></div>
+        <div class="links"><a href="client-connections.html" aria-label="Read Client connections">Read</a> <a href="https://youtu.be/rbfBlPqLec4" aria-label="Watch Client connections, 3:31">Watch (3:31)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/mongodb/labs#1-client-connections" aria-label="Client connections lab">Lab</a></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap" aria-labelledby="labs">
+    <h2 id="labs">Labs</h2>
+    <p class="note">You need Docker and Node.js 20.19 or newer. Each lab starts its own MongoDB 8.0, runs, and removes it.</p>
+    <div class="code"><p>Terminal</p><pre tabindex="0" aria-label="Run the labs">git clone https://github.com/marcosmol204/knowledge-driven-engineering-page.git
+cd knowledge-driven-engineering-page/mongodb/labs
+npm install
+npm run 0       <span class="c"># runs a lab by its number</span></pre></div>
+  </section>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>

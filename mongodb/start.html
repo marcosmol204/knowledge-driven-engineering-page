@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here: We killed the server right after a sale. Is the order gone?</title>
+<meta name="description" content="We killed the server right after a sale. Is the order gone? A lesson of Really Understand MongoDB, a free MongoDB course.">
+<meta property="og:title" content="Start here: We killed the server right after a sale. Is the order gone?">
+<meta property="og:description" content="We killed the server right after a sale. Is the order gone? A lesson of Really Understand MongoDB, a free MongoDB course.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2337352f'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3.5'%3E%3Cpath d='m15 14.5 7 9.5'/%3E%3Cpath d='M21.5 8 11 18.5' stroke='%2362aef0'/%3E%3Cpath d='M11 8v16'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "66fa91776c9a4cda9019a39ac35532bd"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body class="mongodb">
+<header class="wrap top">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#37352f"/><g fill="none" stroke="#fff" stroke-width="3.5"><path d="m15 14.5 7 9.5"/><path d="M21.5 8 11 18.5" stroke="#62aef0"/><path d="M11 8v16"/></g></svg>Knowledge Driven Engineering</a>
+  <nav aria-label="Main">
+    <a href="../courses/">Courses</a>
+    <a href="../#labs">Labs</a>
+    <a class="icon" href="https://www.youtube.com/@KnowledgeDrivenEngineering" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Zm5 4v7l6-3.5Z"/></svg></a>
+  </nav>
+</header>
+<main>
+<article class="lesson">
+    <div class="cover"></div>
+    <header class="wrap">
+      <svg class="course-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M13 8c-3 0-3 1.5-3 4s-.5 4-3 4c2.5 0 3 1.5 3 4s0 4 3 4M19 8c3 0 3 1.5 3 4s.5 4 3 4c-2.5 0-3 1.5-3 4s0 4-3 4"/></svg>
+      <p><a href="./">Really Understand MongoDB</a></p>
+      <h1>Start here</h1>
+      <p class="lead">We killed the server right after a sale. Is the order gone?</p>
+      <div class="links"><a class="button" href="https://youtu.be/w2NsxAPhOwM">Watch the video (1:50)</a> <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page/tree/main/mongodb/labs#0-failover">Run the lab</a> <span>2 minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+          <li><a href="#part-1">Another server answers</a></li>
+          <li><a href="#part-2">One order, three parts</a></li>
+          <li><a href="#part-3">The decisions</a></li>
+        </ol>
+      </nav>
+      <div class="prose">
+<p>It's sale day at your shop, and a customer pays for an order. MongoDB saves it. Right after that, the main server dies:</p>
+<div class="code"><p>JavaScript</p><pre tabindex="0" aria-label="JavaScript code"><span class="k">await</span> orders.<span class="f">insertOne</span>({ _id: <span class="n">1</span>, customer: <span class="n">7</span>, status: <span class="s">"paid"</span> })
+<span class="c">// the primary is killed here</span>
+<span class="k">await</span> orders.<span class="f">findOne</span>({ _id: <span class="n">1</span> })</pre></div>
+<p>Is the order gone?</p>
+
+<h2 id="part-1">Another server answers</h2>
+<p>We ran it on three servers that hold the same data, a replica set. We killed the primary and asked for the order at once. About eleven seconds later the answer came: paid. Another server had taken over.</p>
+<pre>saved:                    {"acknowledged":true,"insertedId":1}
+killed the primary, mongo1
+read after 10.3 s:  {"_id":1,"customer":7,"status":"paid","from":"mongo2:27017"}</pre>
+<p>The order was saved with the default write concern, <code>majority</code>, so two servers already had it before the kill. With <code>w: 1</code> it could be lost. Most of the eleven seconds is the election timeout, ten seconds by default.</p>
+
+<h2 id="part-2">One order, three parts</h2>
+<p>The course follows that order through MongoDB, 35 concepts in three parts:</p>
+<ul class="steps">
+  <li><b>One server.</b> Why is my query slow? Your server connects, sends a query, and MongoDB has to find the order.</li>
+  <li><b>A replica set.</b> The server died during the sale. When is an order really saved, who takes over, and can a confirmed order disappear?</li>
+  <li><b>A sharded cluster.</b> One replica set is not enough. Which of the others has your order, and what if you split the data the wrong way?</li>
+</ul>
+<p>Under every server there is a storage engine, WiredTiger. When it matters, we point you to <a href="../wiredtiger/">its own course</a>.</p>
+
+<aside>
+  <h2 id="part-3">The decisions</h2>
+  <p>You can build with MongoDB for years without any of this, until a query gets slow or a server dies. AI will give you an answer in seconds. You still have to decide if it's right: which index to add, what your write should wait for, whether you need a transaction, which shard key to choose.</p>
+  <p>Code is cheap. Decisions aren't.</p>
+</aside>
+        <p class="checked">Based on the course's scripts, which were checked against the source code of MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where">
+    <nav class="around" aria-label="Lessons">
+      <a rel="next" href="client-connections.html"><span>Next lesson</span><b>Client connections</b>What does each client connection cost MongoDB?</a>
+    </nav>
+  </section>
+  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>
+</main>
+<footer class="wrap">
+  <nav class="links" aria-label="Footer">
+    <a href="https://www.youtube.com/@KnowledgeDrivenEngineering">YouTube</a>
+    <a href="https://github.com/marcosmol204/knowledge-driven-engineering-page">GitHub</a>
+  </nav>
+  <p>MongoDB and WiredTiger are trademarks of MongoDB, Inc. This project is not affiliated with it.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<p>It's sale day at your shop, and a customer pays for an order. MongoDB saves it. Right after that, the main server dies:</p>
+<pre class="js">await orders.insertOne({ _id: 1, customer: 7, status: "paid" })
+// the primary is killed here
+await orders.findOne({ _id: 1 })</pre>
+<p>Is the order gone?</p>
+
+<h2>Another server answers</h2>
+<p>We ran it on three servers that hold the same data, a replica set. We killed the primary and asked for the order at once. About eleven seconds later the answer came: paid. Another server had taken over.</p>
+<pre>saved:                    {"acknowledged":true,"insertedId":1}
+killed the primary, mongo1
+read after 10.3 s:  {"_id":1,"customer":7,"status":"paid","from":"mongo2:27017"}</pre>
+<p>The order was saved with the default write concern, <code>majority</code>, so two servers already had it before the kill. With <code>w: 1</code> it could be lost. Most of the eleven seconds is the election timeout, ten seconds by default.</p>
+
+<h2>One order, three parts</h2>
+<p>The course follows that order through MongoDB, 35 concepts in three parts:</p>
+<ul class="steps">
+  <li><b>One server.</b> Why is my query slow? Your server connects, sends a query, and MongoDB has to find the order.</li>
+  <li><b>A replica set.</b> The server died during the sale. When is an order really saved, who takes over, and can a confirmed order disappear?</li>
+  <li><b>A sharded cluster.</b> One replica set is not enough. Which of the others has your order, and what if you split the data the wrong way?</li>
+</ul>
+<p>Under every server there is a storage engine, WiredTiger. When it matters, we point you to <a href="../wiredtiger/">its own course</a>.</p>
+
+<aside>
+  <h2>The decisions</h2>
+  <p>You can build with MongoDB for years without any of this, until a query gets slow or a server dies. AI will give you an answer in seconds. You still have to decide if it's right: which index to add, what your write should wait for, whether you need a transaction, which shard key to choose.</p>
+  <p>Code is cheap. Decisions aren't.</p>
+</aside>

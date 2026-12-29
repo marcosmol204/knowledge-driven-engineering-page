@@ -83,6 +83,20 @@ LESSONS=[("start","Start here","MongoDB crashed right after a save. Is the order
 # After the 12 concepts: WiredTiger in practice
 ("gotchas","Gotchas","Your transaction worked. Why is the customer overdrawn?","ORgSxb1HU-U","5:24","#gotchas")]
 CONCEPTS=12
+# The MongoDB course, in order; only what is out: id, name, question, YouTube id, length, lab
+MGH=GH+"/tree/main/mongodb/labs"; MPL="https://www.youtube.com/playlist?list=PLZl-hTxba1K8"
+MONGO=[("start","Start here","We killed the server right after a sale. Is the order gone?","w2NsxAPhOwM","1:50","#0-failover"),
+("client-connections","Client connections","What does each client connection cost MongoDB?","rbfBlPqLec4","3:31","#1-client-connections")]
+RAIL="""  <script>
+    // Marks the part being read: the last heading above the upper third of the window.
+    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
+    const mark = () => {
+      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
+      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
+    }
+    addEventListener("scroll", mark, { passive: true })
+    mark()
+  </script>"""
 def place(n): return f"lesson {n} of {CONCEPTS}" if n<=CONCEPTS else "in practice"
 READY=[l for l in LESSONS if os.path.exists(f"src/wiredtiger/{l[0]}.html")]
 def ready(id): return any(l[0]==id for l in READY)
@@ -142,9 +156,10 @@ page("index.html","Knowledge Driven Engineering: free courses on engineering int
         {COVER}
         <div class="text">
           {MDB}
-          <h3>MongoDB Internals</h3>
-          <p>One level up, from the engine to the database around it.</p>
-          <p class="state"><span class="tag">Coming next</span></p>
+          <h3><a href="mongodb/">Really Understand MongoDB</a></h3>
+          <p>Follow one order from one server to a replica set to a sharded cluster, and learn what to decide at each step.</p>
+          <p class="state"><span class="tag">Just started: the first concept is out, with its lab</span></p>
+          <a class="button" href="mongodb/">Open the course</a>
         </div>
       </article>
     </div>
@@ -345,7 +360,7 @@ check inside the write   accepted: 200   customers below zero:   0</pre>
 
 names=" ".join(f'<li>{f"""<a href="{link(l,"../wiredtiger/")}">{l[1]}</a>""" if link(l) else l[1]}</li>' for l in LESSONS[1:CONCEPTS+1])
 page("courses/index.html","Courses | Knowledge Driven Engineering",
-"Every Knowledge Driven Engineering course: WiredTiger, the storage engine behind MongoDB, and MongoDB Internals, coming next.",f'''
+"Every Knowledge Driven Engineering course: WiredTiger, the storage engine behind MongoDB, and Really Understand MongoDB.",f'''
   <div class="wrap head">
     <h1>Courses</h1>
     <p class="lead">Each course opens up one real system and follows it down, one concept at a time. All of them are free.</p>
@@ -371,11 +386,17 @@ page("courses/index.html","Courses | Knowledge Driven Engineering",
     <article class="course mongodb">
       <div>
         {MDB}
-        <h2>MongoDB Internals</h2>
-        <p class="state"><span class="tag">Coming next</span></p>
-        <p class="note">One level up, from the engine to the database around it.</p>
+        <h2><a href="../mongodb/">Really Understand MongoDB</a></h2>
+        <p class="state"><span class="tag">Just started: the first concept is out, with its lab</span></p>
+        <p class="note">From one server to a sharded cluster: one level up from the engine, the database around it.</p>
+        <a class="button" href="../mongodb/">Open the course</a>
       </div>
-      <p><a href="{YT}">Subscribe on YouTube</a> to hear when it starts.</p>
+      <div>
+        <h3>Lessons</h3>
+        <ul class="names"><li><a href="../mongodb/start.html">Start here</a></li> <li><a href="../mongodb/client-connections.html">Client connections</a></li></ul>
+        <h3>Labs</h3>
+        <ul class="names"><li><a href="{MGH}#0-failover">Failover</a></li> <li><a href="{MGH}#1-client-connections">Client connections</a></li></ul>
+      </div>
     </article>
   </div>''',"../","Courses")
 
@@ -425,19 +446,87 @@ for l in READY:
       {" ".join(around)}
     </nav>
   </section>
-  <script>
-    // Marks the part being read: the last heading above the upper third of the window.
-    const links = [...document.querySelectorAll(".rail a")], parts = links.map(a => document.querySelector(a.hash))
-    const mark = () => {{
-      const at = parts.findLastIndex(h => h.getBoundingClientRect().top < innerHeight / 3)
-      links.forEach((a, i) => i === at ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"))
-    }}
-    addEventListener("scroll", mark, {{ passive: true }})
-    mark()
-  </script>''',"../",course="wiredtiger")
+{RAIL}''',"../",course="wiredtiger")
+
+def mrow(n,l):
+    id,name,q,v,t,lab=l
+    return f'''      <li id="{id}">
+        <span class="n">{n or ""}</span>
+        <div><h3>{name}</h3><p>{q}</p></div>
+        <div class="links"><a href="{id}.html" aria-label="Read {name}">Read</a> <a href="https://youtu.be/{v}" aria-label="Watch {name}, {t}">Watch ({t})</a> <a href="{MGH}{lab}" aria-label="{name} lab">Lab</a></div>
+      </li>'''
+os.makedirs("mongodb",exist_ok=True)
+MNAME="Really Understand MongoDB"
+page("mongodb/index.html",f"{MNAME}: a free MongoDB internals course",
+"A free course on MongoDB for backend engineers, from one server to a sharded cluster: lessons to read and watch, and labs you can run.",f'''
+  {COVER}
+  <div class="wrap head">
+    {MDB}
+    <h1>{MNAME}</h1>
+    <p class="lead">A free course that follows one shop's order from one server to a replica set to a sharded cluster, so you can decide on indexes, write concern, transactions and shard keys.</p>
+    <div class="links"><a class="button" href="https://youtu.be/{MONGO[0][3]}">Watch the first video</a> <a href="{MPL}">Playlist on YouTube</a></div>
+  </div>
+
+  <section class="wrap" aria-labelledby="lessons">
+    <h2 id="lessons">Lessons</h2>
+    <p class="note">35 concepts in three parts. The course has just started: the first concept is out.</p>
+    <ol class="lessons">
+{j(mrow(n,l) for n,l in enumerate(MONGO))}
+    </ol>
+  </section>
+
+  <section class="wrap" aria-labelledby="labs">
+    <h2 id="labs">Labs</h2>
+    <p class="note">You need Docker and Node.js 20.19 or newer. Each lab starts its own MongoDB 8.0, runs, and removes it.</p>
+    <pre class="sh" aria-label="Run the labs">git clone {GH}.git
+cd knowledge-driven-engineering-page/mongodb/labs
+npm install
+npm run 0       # runs a lab by its number</pre>
+  </section>''',"../",course="mongodb")
+
+for n,l in enumerate(MONGO):
+    id,name,q,v,t,lab=l
+    text=open(f"src/mongodb/{id}.html").read().strip()
+    minutes=max(1,round(len(re.sub("<[^>]+>"," ",text).split())/200))
+    heads=[]
+    def head(h):
+        heads.append(h[1]); return f'<h2 id="part-{len(heads)}">{h[1]}</h2>'
+    text=re.sub(r"<h2>(.*?)</h2>",head,text)
+    around=[]
+    if n: around.append(f'<a rel="prev" href="{MONGO[n-1][0]}.html"><span>Previous lesson</span><b>{MONGO[n-1][1]}</b></a>')
+    if n+1<len(MONGO): around.append(f'<a rel="next" href="{MONGO[n+1][0]}.html"><span>Next lesson</span><b>{MONGO[n+1][1]}</b>{MONGO[n+1][2]}</a>')
+    else: around.append('<p><span>Next lesson, coming soon</span><b>Operations</b>Your app gave up. Did the query?</p>')
+    page(f"mongodb/{id}.html",f"{name}: {q}",f"{q} A lesson of {MNAME}, a free MongoDB course.",f'''
+  <article class="lesson">
+    {COVER}
+    <header class="wrap">
+      {MDB}
+      <p><a href="./">{MNAME}</a>{f", concept {n} of 35" if n else ""}</p>
+      <h1>{name}</h1>
+      <p class="lead">{q}</p>
+      <div class="links"><a class="button" href="https://youtu.be/{v}">Watch the video ({t})</a> <a href="{MGH}{lab}">Run the lab</a> <span>{minutes} minute read</span></div>
+    </header>
+    <div class="wrap columns">
+      <nav class="rail" aria-label="In this lesson">
+        <ol>
+{j(f'          <li><a href="#part-{k}">{h}</a></li>' for k,h in enumerate(heads,1))}
+        </ol>
+      </nav>
+      <div class="prose">
+{text}
+        <p class="checked">Based on the course's scripts, which were checked against the source code of MongoDB 8.0.</p>
+      </div>
+    </div>
+  </article>
+  <section class="wrap where">
+    <nav class="around" aria-label="Lessons">
+      {" ".join(around)}
+    </nav>
+  </section>
+{RAIL}''',"../",course="mongodb")
 
 # Self-check: every local link and anchor exists, and no id is used twice.
-pages=["index.html","courses/index.html","wiredtiger/index.html"]+[f"wiredtiger/{l[0]}.html" for l in READY]
+pages=["index.html","courses/index.html","wiredtiger/index.html"]+[f"wiredtiger/{l[0]}.html" for l in READY]+["mongodb/index.html"]+[f"mongodb/{l[0]}.html" for l in MONGO]
 for f in pages:
     h=open(f).read(); ids=re.findall(r' id="([^"]+)"',h)
     assert len(ids)==len(set(ids)),f"{f}: an id is used twice"
