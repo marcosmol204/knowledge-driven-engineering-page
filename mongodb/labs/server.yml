@@ -1,0 +1,15 @@
+# One small MongoDB server for part 1's labs. Each lab starts its own (its own project, port and cores) and removes it: see shop.js.
+services:
+  mongo:
+    image: mongo:8.0.40
+    cpuset: "${CORES:-0,1}"  # a server with two cores
+    mem_limit: 3g
+    command: ["--wiredTigerCacheSizeGB", "0.5"]
+    ulimits: { nofile: "${NOFILE:-64000}" }  # open files: 64,000 is what MongoDB's own Linux packages set
+    ports: ["127.0.0.1:${PORT:-27040}:27017"]
+    healthcheck:
+      test: mongosh --quiet --eval 'db.adminCommand("ping")'
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+      timeout: 10s

@@ -1,0 +1,10 @@
+# Three small servers that are one replica set, with no ports on your machine: the lab talks to them from inside.
+name: mongodb-labs-failover
+x-member: &member
+  image: mongo:8.0.40
+  mem_limit: 1g
+  command: ["--replSet", "shop", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+services:
+  mongo1: { <<: *member, hostname: mongo1 }
+  mongo2: { <<: *member, hostname: mongo2 }
+  mongo3: { <<: *member, hostname: mongo3 }
