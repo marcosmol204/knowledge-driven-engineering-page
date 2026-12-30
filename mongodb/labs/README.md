@@ -13,6 +13,8 @@ npm run 0
 | `npm run 1` | #1 Client connections | What 100, 1,000 and 5,000 open connections cost the server |
 | `npm run 1:pool` | #1 Client connections | A pool of 10 against a pool of 100 |
 | `npm run 2` | #2 Operations | Give up on a slow query in three ways, and watch the server |
+| `npm run 3` | #3 Query shape | Which queries MongoDB counts as the same, and which costs the most in total |
+| `npm run 4` | #4 Documents | The same orders with items embedded and referenced, read and changed |
 
 The numbers below are from one Mac. Yours will differ.
 
@@ -82,6 +84,60 @@ The customer tries again: 4 requests, each given up after 1 s by the app's own t
   after 3 s: 3 copies running
   after 4 s: 4 copies running
   each took: 14.9, 15.2, 15.0, 15.3 s
+```
+
+## 3. Query shape
+
+`npm run 3`:
+
+```
+query                    found   queryHash   planCacheKey   queryShapeHash
+first                       20    191B02CD    EB9B49B9      A689B29F
+other values                 0    191B02CD    EB9B49B9      A689B29F
+other order of fields       20    191B02CD    EB9B49B9      6B807BA4
+$in with one value          20    191B02CD    EB9B49B9      7F603825
+$in with three values       60    D72C3E28    52031558      7F603825
+customer as text             0    191B02CD    EB9B49B9      A34431E9
+a sort added                20    12B91D00    382A6460      650FAC5E
+one more field              19    85906F4F    4CD4D963      D3105E1B
+
+by queryHash        times   each (ms)   total (ms)   over 100 ms?
+23494D1A query      3000         3         9007     no: never logged
+6B3E65BC command       1      4275         4275     yes: in the slow log
+
+processor time of the searches: 11.7 s without the index, 0.1 s with it   (from the run of 2026-12-29)
+
+with an index on customer: the same 3,000 searches take 5 ms in total
+
+$queryStats: 0 entries
+```
+
+## 4. Documents
+
+`npm run 4`:
+
+```
+work                       items  commands   reply KB   server cpu ms   app ms
+read, embedded                 5       1.0        0.6        0.017       0.42
+read, referenced               5       2.0        0.9        0.057       0.49
+change one item, embedded      5       1.0        0.0        0.048       0.42
+change one item, ref.          5       1.0        0.0        0.038       0.45
+read the status, embedded      5       1.0        0.1        0.021       0.38
+read the status, ref.          5       1.0        0.2        0.016       0.45
+read, embedded               100       1.0        8.9        0.018       0.46
+read, referenced             100       2.0       12.6        0.104       0.62
+change one item, embedded    100       1.0        0.0        0.054       0.40
+change one item, ref.        100       1.0        0.0        0.034       0.41
+read the status, embedded    100       1.0        0.1        0.018       0.46
+read the status, ref.        100       1.0        0.2        0.014       0.41
+read, embedded              5000       1.0      448.3        0.079       4.06
+read, referenced            5000       2.0      624.2        2.617       9.80
+change one item, embedded   5000       1.0        0.0        0.941       1.36
+change one item, ref.       5000       1.0        0.0        0.034       0.49
+read the status, embedded   5000       1.0        0.1        0.037       0.46
+read the status, ref.       5000       1.0        0.2        0.017       0.49
+
+refused after 179000 items, at 15.9 MB: 10334 BSONObj size: 16808924 (0x1007BDC) is invalid. Size must be between 0 and 16793600(16MB)
 ```
 
 Unofficial, not affiliated with MongoDB.

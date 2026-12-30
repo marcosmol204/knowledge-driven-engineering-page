@@ -6,7 +6,9 @@
     "0": "node 00-failover.js",
     "1": "node 01-client-connections.js",
     "1:pool": "node 01-pool-size.js",
-    "2": "node 02-operations.js"
+    "2": "node 02-operations.js",
+    "3": "node 03-query-shape.js",
+    "4": "node 04-documents.js"
   },
   "dependencies": {
     "mongoose": "9.13.6"
