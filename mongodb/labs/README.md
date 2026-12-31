@@ -15,6 +15,7 @@ npm run 0
 | `npm run 2` | #2 Operations | Give up on a slow query in three ways, and watch the server |
 | `npm run 3` | #3 Query shape | Which queries MongoDB counts as the same, and which costs the most in total |
 | `npm run 4` | #4 Documents | The same orders with items embedded and referenced, read and changed |
+| `npm run 5` | #5 Indexes | A collection scan against an index search, pages loaded from disk, and what each kind of index stores |
 
 The numbers below are from one Mac. Yours will differ.
 
@@ -138,6 +139,37 @@ read the status, embedded   5000       1.0        0.1        0.037       0.46
 read the status, ref.       5000       1.0        0.2        0.017       0.49
 
 refused after 179000 items, at 15.9 MB: 10334 BSONObj size: 16808924 (0x1007BDC) is invalid. Size must be between 0 and 16793600(16MB)
+```
+
+## 5. Indexes
+
+`npm run 5` (the first part; it goes on to print what each of the seven kinds of index stores):
+
+```
+collection: MB of documents 55.0  MB on disk 3.9  average bytes 275
+cold, no index       docs examined: 200000  pages read into the cache: 485  MB: 56.56
+cold, with index     docs examined: 20  pages read into the cache: 22  MB: 2.38
+query                              plan                       returned     keys     docs     cpu ms    app ms
+no index                           COLLSCAN                         20        0   200000     39.900     41.95
+index on customer                  IXSCAN>FETCH                     20       20       20      0.043      0.73
+index on customer, total           IXSCAN>FETCH                     20       20       20      0.042      0.78
+only customer and total            IXSCAN>PROJECTION_COVERED        20       20        0      0.041      0.42
+same, but _id comes back too       IXSCAN>FETCH>PROJECTION_SIMPLE       20       20       20      0.049      0.40
+
+query                              plan                       returned     keys     docs     cpu ms    app ms
+failed: collection scan            COLLSCAN                      10000        0   200000     41.414     65.67
+failed: index on status            IXSCAN>FETCH                  10000    10000    10000      6.923     27.58
+failed: MongoDB's own choice       IXSCAN>FETCH                  10000    10000    10000      7.034     28.92
+paid: collection scan              COLLSCAN                     190000        0   200000     21.759    545.29
+paid: index on status              IXSCAN>FETCH                 190000   190000   190000     33.758    577.29
+paid: MongoDB's own choice         IXSCAN>FETCH                 190000   190000   190000     33.883    585.79
+
+query                              plan                       returned     keys     docs     cpu ms    app ms
+failed totals: index + records     IXSCAN>FETCH>PROJECTION_SIMPLE    10000    10000    10000      6.968     13.88
+failed totals: index alone         IXSCAN>PROJECTION_COVERED     10000    10000        0      3.479      8.95
+
+plain      plan: EXPRESS_IXSCAN  keys: 1  index files: _id_
+clustered  plan: EXPRESS_CLUSTERED_IXSCAN  keys: 0  index files: none
 ```
 
 Unofficial, not affiliated with MongoDB.

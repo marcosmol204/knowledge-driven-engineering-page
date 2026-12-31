@@ -14,7 +14,7 @@ export async function withServer({ name, port, cores, nofile = 64000 }, lab) {
     (await run("docker", ["compose", "-f", new URL("server.yml", import.meta.url).pathname, "-p", `mongodb-labs-${name}`, ...args], { env })).stdout;
   try {
     await compose("up", "-d", "--wait");
-    return await lab({ port, sh: (script) => compose("exec", "-T", "mongo", "sh", "-c", script) });
+    return await lab({ port, restart: async () => { await compose("restart", "mongo"); await compose("up", "-d", "--wait"); }, sh: (script) => compose("exec", "-T", "mongo", "sh", "-c", script) });
   } finally {
     await compose("down", "-v");
   }
