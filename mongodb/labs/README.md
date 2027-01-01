@@ -17,6 +17,7 @@ npm run 0
 | `npm run 4` | #4 Documents | The same orders with items embedded and referenced, read and changed |
 | `npm run 5` | #5 Indexes | A collection scan against an index search, pages loaded from disk, and what each kind of index stores |
 | `npm run 6` | #6 Compound indexes | One query with three orders of the same three fields, and the filters that skip the first field |
+| `npm run 7` | #7 Multikey indexes | How many index entries an array makes, what that costs on a save, and a range on an array with and without `$elemMatch` |
 
 The numbers below are from one Mac. Yours will differ.
 
@@ -194,6 +195,42 @@ filter on store and date   IXSCAN>FETCH     returned 50  keys 50  docs 50
 filter on store and total  IXSCAN>FETCH     returned 48  keys 101  docs 48
 filter on date             COLLSCAN         returned 499  keys 0  docs 1000
 filter on total            COLLSCAN         returned 495  keys 0  docs 1000
+```
+
+## 7. Multikey indexes
+
+`npm run 7`: the index entries an array makes, what each write changes, and two range conditions on one array:
+
+```
+indexMaxNumGeneratedKeysPerDocument 100000
+
+items  entries/order  index MB  insert ms (no index)  insert ms (index)
+1                  1      0.03                 0.017              0.015
+50                50      0.54                 0.018              0.051
+500              500      5.40                 0.045              0.508
+
+change the status            keys inserted 0  keys deleted 0
+change one item's quantity   keys inserted 0  keys deleted 0
+add one item                 keys inserted 1  keys deleted 0
+change one item's product    keys inserted 1  keys deleted 1
+delete the order             keys deleted 502
+
+items 1,1,1,2 -> 2 entries
+
+one product                    IXSCAN>FETCH                       returned    500  keys    500  docs    500  cpu ms 0.34   {"items.sku":["[42, 42]"]}
+any of five products           IXSCAN>FETCH                       returned    900  keys   2505  docs    900  cpu ms 0.88   {"items.sku":["[1, 1]","[14, 14]","[27, 27]","[40, 40]","[53, 53]"]}
+only the product field back    IXSCAN>FETCH>PROJECTION_DEFAULT    returned    500  keys    500  docs    500  cpu ms 0.51   {"items.sku":["[42, 42]"]}
+price over 400, under 410      IXSCAN>FETCH                       returned  93400  keys 205000  docs  93400  cpu ms 92.99   {"items.price":["[-inf.0, 410)"]}
+same, with $elemMatch          IXSCAN>FETCH                       returned   4500  keys   4500  docs   4500  cpu ms 4.82   {"items.price":["(400, 410)"]}
+
+shelf entries 8
+{"items.name":"milk"} keys 3 docs 3 returned 3
+{"items.name":{"$in":["apple","milk"]}} keys 7 docs 3 returned 3
+{"items.price":{"$gt":400,"$lt":410}} bounds ["[-inf.0, 410)"] keys 3 docs 3 orders 3,1,2
+{"items":{"$elemMatch":{"price":{"$gt":400,"$lt":410}}}} bounds ["(400, 410)"] keys 1 docs 1 orders 2
+
+two arrays in one index: cannot index parallel arrays [sizes] [tags]
+one document, 200,000 values: 200000 entries
 ```
 
 Unofficial, not affiliated with MongoDB.
