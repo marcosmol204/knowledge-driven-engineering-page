@@ -9,7 +9,8 @@
     "2": "node 02-operations.js",
     "3": "node 03-query-shape.js",
     "4": "node 04-documents.js",
-    "5": "node 05-indexes.js"
+    "5": "node 05-indexes.js",
+    "6": "node 06-compound-indexes.js"
   },
   "dependencies": {
     "mongoose": "9.13.6"

@@ -16,6 +16,7 @@ npm run 0
 | `npm run 3` | #3 Query shape | Which queries MongoDB counts as the same, and which costs the most in total |
 | `npm run 4` | #4 Documents | The same orders with items embedded and referenced, read and changed |
 | `npm run 5` | #5 Indexes | A collection scan against an index search, pages loaded from disk, and what each kind of index stores |
+| `npm run 6` | #6 Compound indexes | One query with three orders of the same three fields, and the filters that skip the first field |
 
 The numbers below are from one Mac. Yours will differ.
 
@@ -170,6 +171,29 @@ failed totals: index alone         IXSCAN>PROJECTION_COVERED     10000    10000 
 
 plain      plan: EXPRESS_IXSCAN  keys: 1  index files: _id_
 clustered  plan: EXPRESS_CLUSTERED_IXSCAN  keys: 0  index files: none
+```
+
+## 6. Compound indexes
+
+`npm run 6`: one store's 20 newest orders over a total, with each order of (store, date, total):
+
+```
+total > 500: 9925 orders of store 3 match
+index                        plan                         ret     keys     docs sorted MB     cpu ms
+store, date, total           IXSCAN>FETCH>LIMIT            20       41       20      0.00      0.064
+store, total, date           IXSCAN>SORT>FETCH             20     9925       20      0.00      3.722
+date, store, total           IXSCAN>FETCH>LIMIT            20      407      407      0.00      0.255
+
+total > 998: 18 orders of store 3 match
+store, date, total           IXSCAN>FETCH>LIMIT            18    20001       18      0.00     12.620
+store, total, date           IXSCAN>SORT>FETCH             18       18       18      0.00      0.058
+date, store, total           IXSCAN>FETCH>LIMIT            18   200000   200000      0.00    102.249
+
+filter on store            IXSCAN>FETCH     returned 100  keys 100  docs 100
+filter on store and date   IXSCAN>FETCH     returned 50  keys 50  docs 50
+filter on store and total  IXSCAN>FETCH     returned 48  keys 101  docs 48
+filter on date             COLLSCAN         returned 499  keys 0  docs 1000
+filter on total            COLLSCAN         returned 495  keys 0  docs 1000
 ```
 
 Unofficial, not affiliated with MongoDB.
